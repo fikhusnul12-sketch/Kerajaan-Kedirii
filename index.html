@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petualangan ke Kediri</title>
+<meta name="description" content="Media pembelajaran interaktif bergaya game, Sejarah kelas X: Kerajaan Kediri (1042–1222).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Marcellus&family=Plus+Jakarta+Sans:wght@400;600;800&family=Noto+Sans+Javanese:wght@600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: petualangan, seperti game edukasi: setiap layar mengajak menyentuh, menggeser, menggali.
+IDEA: perjalanan perahu menyusuri Sungai Brantas; tiap bab adalah dermaga dengan misinya sendiri.
+PICTURE: ilustrasi Gemini satu per bab sebagai latar penuh, peta sungai berliku, foto peninggalan asli.
+COLOUR and TYPE: malam andesit, bata merah, emas mahkota, giok sungai; tiap bab punya aksen sendiri. Cinzel Decorative + Marcellus + Plus Jakarta Sans.
+LAYOUT: satu layar penuh per bab, kartu cerita di kiri, panel misi di kanan; ditumpuk di ponsel.
+*/
+:root{--bg:#0f1312;--ink:#f3ece1;--mute:#c2b8aa;--card:rgba(22,26,25,.78);--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);
+--bata:#b8492c;--emas:#f0b84a;--giok:#3fb3a2;--ac:#f0b84a;--r:20px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+p{margin:0 0 .9em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--emas);outline-offset:3px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;background:var(--ac);color:#25160a;font-weight:800;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s,filter .2s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn.ghost{background:var(--glass);color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:13px;font-weight:700}
+/* screens */
+.scr{position:relative;min-height:100vh;min-height:100dvh;display:none}
+.scr.on{display:block;animation:scrIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes scrIn{from{clip-path:circle(0% at var(--cx,50%) var(--cy,50%))}to{clip-path:circle(150% at var(--cx,50%) var(--cy,50%))}}
+.bgimg{position:fixed;inset:-3%;background-size:cover;background-position:center;z-index:-2;animation:kb 30s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.08) translate(-1%,-1.5%)}}
+.shade{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,8,6,.55),rgba(10,8,6,.82) 60%,rgba(10,8,6,.95))}
+canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+/* HUD */
+.hud{--hb:inherit;position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(16px,3vw) 10px;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud::before{content:"";position:absolute;inset:0 0 -16px;background:linear-gradient(rgba(10,8,6,.88),rgba(10,8,6,.5) 60%,transparent);pointer-events:none;opacity:var(--hb,0);transition:opacity .3s;z-index:-1}
+.hud .sp{flex:1}
+.ib{width:46px;height:46px;border-radius:50%;background:rgba(15,12,9,.7);border:1px solid var(--line);display:grid;place-items:center;font-size:19px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.xpchip{display:flex;align-items:center;gap:8px;height:46px;padding:0 16px 0 6px;border-radius:999px;background:rgba(15,12,9,.7);border:1px solid var(--line);font-weight:800;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.xpchip .coin{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a8,#f0b84a 50%,#b47a17);display:grid;place-items:center;color:#5a3a06;font-size:13px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.xpchip.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.18)}}
+/* HOME */
+#home .wrap{min-height:100%;display:grid;place-items:center;text-align:center;padding:90px 20px 60px;position:relative;z-index:1}
+.jw{font-family:"Noto Sans Javanese";color:var(--emas);font-size:clamp(22px,3.4vw,36px);letter-spacing:3px;text-shadow:0 0 22px rgba(240,184,74,.6);animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 6px rgba(240,184,74,.3)}}
+.title{font-family:"Cinzel Decorative",Marcellus,serif;font-size:clamp(46px,10vw,124px);line-height:.95;margin:.1em 0 .15em;text-shadow:0 6px 40px rgba(0,0,0,.7)}
+.title span{display:inline-block;opacity:0;transform:translateY(50px) rotateX(70deg);animation:let .8s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes let{to{opacity:1;transform:none}}
+.sub{font-size:clamp(16px,1.9vw,20px);max-width:56ch;margin:0 auto 26px;color:#efe3d2}
+.start{font-size:19px;min-height:60px;padding:12px 34px;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 14px rgba(240,184,74,.15)}}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+.stats div{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:16px;padding:10px 16px;backdrop-filter:blur(6px)}
+.stats b{display:block;font-family:Marcellus;font-size:24px;color:var(--emas);white-space:nowrap}
+.stats small{font-size:13px;color:var(--mute)}
+.credit{position:fixed;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px;color:#bfb2a2;z-index:2}
+/* MAP (journey) */
+#peta{background:#13201f radial-gradient(circle at 50% 0,#1f3a37,#101716 70%)}
+#peta::before{content:"";position:fixed;inset:0;opacity:.07;background-image:radial-gradient(circle at 0 50%,transparent 9px,#f0b84a 10px,transparent 11px),radial-gradient(circle at 50% 0,transparent 9px,#f0b84a 10px,transparent 11px),radial-gradient(circle at 100% 50%,transparent 9px,#f0b84a 10px,transparent 11px),radial-gradient(circle at 50% 100%,transparent 9px,#f0b84a 10px,transparent 11px);background-size:40px 40px;pointer-events:none}
+.jhead{text-align:center;padding:84px 20px 0;position:relative;z-index:1}
+.jhead h2{font-size:clamp(30px,5vw,50px)}
+.jbar{max-width:420px;margin:12px auto 0;height:14px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid var(--line)}
+.jbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--giok),var(--emas));transition:width .8s}
+.journey{position:relative;max-width:760px;margin:44px auto 0;z-index:1}
+.journey svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rv1{fill:none;stroke:#2c7f8f;stroke-width:34;stroke-linecap:round;opacity:.9}
+.rv2{fill:none;stroke:#5fc0d4;stroke-width:3;stroke-dasharray:14 18;stroke-linecap:round;animation:flow 3s linear infinite;opacity:.7}
+.rvbank{fill:none;stroke:#2f5d3a;stroke-width:56;stroke-linecap:round;opacity:.55}
+@keyframes flow{to{stroke-dashoffset:-64}}
+.node{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;display:grid;place-items:center;z-index:2;transition:transform .25s}
+.node .disc{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe2a1,#d99a2b 55%,#8a5a12);box-shadow:0 8px 0 #5c3a09,0 14px 26px rgba(0,0,0,.5);font-family:Marcellus;font-size:34px;color:#3b2405;position:relative}
+.node .disc svg{width:44px;height:44px}
+.node.lock .disc{background:radial-gradient(circle at 35% 30%,#8f8a84,#5a5651 60%,#3a3733);box-shadow:0 8px 0 #2a2826,0 14px 26px rgba(0,0,0,.5);color:#cfc8bf}
+.node.done .disc::after{content:"✓";position:absolute;right:-4px;top:-4px;width:32px;height:32px;border-radius:50%;background:var(--giok);color:#fff;font:800 18px/32px "Plus Jakarta Sans";text-align:center;border:3px solid #102020}
+.node:not(.lock):hover{transform:scale(1.08)}
+.node.cur .disc{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.nlabel{position:absolute;width:min(40vw,250px);background:rgba(10,12,11,.82);border:1px solid var(--line);border-radius:14px;padding:10px 14px;z-index:3;backdrop-filter:blur(6px);pointer-events:none}
+.nlabel b{display:block;font-family:Marcellus;font-weight:400;font-size:18px;line-height:1.15}
+.nlabel small{color:var(--mute);font-size:13px}
+.boat{position:absolute;width:74px;margin:-70px 0 0 -37px;z-index:4;transition:left 1.2s cubic-bezier(.4,0,.2,1),top 1.2s cubic-bezier(.4,0,.2,1);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.boat svg{width:74px;height:65px;display:block;animation:rock 2.4s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes rock{50%{transform:rotate(-6deg) translateY(-3px)}}
+.jfoot{text-align:center;padding:30px 20px calc(50px + env(safe-area-inset-bottom));position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.toggle{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--mute);min-height:44px}
+.toggle i{width:46px;height:26px;border-radius:99px;background:#444;position:relative;transition:.3s}
+.toggle i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.3s}
+.toggle[aria-pressed=true] i{background:var(--giok)}.toggle[aria-pressed=true] i::after{left:23px}
+/* CHAPTER */
+.chap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:84px max(16px,3vw) calc(40px + env(safe-area-inset-bottom))}
+.chead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 20px;margin-bottom:22px}
+.chead .num{font-family:"Cinzel Decorative",serif;font-size:clamp(54px,8vw,92px);line-height:.8;color:var(--ac);text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.chead h2{font-size:clamp(30px,4.6vw,54px);margin:0}
+.chead p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+.ptitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ptitle h3{margin:0;font-size:22px}
+/* story deck */
+.deck{position:relative;perspective:1200px}
+.scard{border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--line);padding:20px;min-height:270px;transition:transform .2s;transform-style:preserve-3d;animation:cardIn .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes cardIn{from{opacity:0;transform:translateX(60px) rotateY(-25deg)}}
+.scard.back{animation:cardBack .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes cardBack{from{opacity:0;transform:translateX(-60px) rotateY(25deg)}}
+.scard h4{font-family:Marcellus;font-weight:400;font-size:24px;margin:0 0 10px;color:var(--ac)}
+.scard img{border-radius:12px;margin:-4px 0 14px;width:100%;max-height:210px;object-fit:cover}
+.scard ul{margin:0;padding-left:20px}.scard li{margin-bottom:6px}
+.dnav{display:flex;align-items:center;gap:12px;margin-top:14px}
+.dots{flex:1;display:flex;gap:6px}
+.dots i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.15);transition:.3s}
+.dots i.on{background:var(--ac)}.dots i.seen{background:color-mix(in srgb,var(--ac) 45%,transparent)}
+.rnd{width:48px;height:48px;border-radius:50%;background:var(--glass);border:1.5px solid var(--line);font-size:20px;display:grid;place-items:center}
+.rnd.go{background:var(--ac);color:#25160a;border:0}
+/* mission */
+.mission{position:relative}
+.lockov{position:absolute;inset:0;z-index:5;border-radius:var(--r);display:grid;place-items:center;text-align:center;padding:20px;background:rgba(12,10,8,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:opacity .5s}
+.lockov.gone{opacity:0;pointer-events:none}
+.lockov .lk{font-size:46px;animation:bob 2s infinite}
+.mstatus{font-weight:800;min-height:1.6em;margin-top:10px}
+.stamp{position:fixed;left:50%;top:50%;z-index:80;transform:translate(-50%,-50%) scale(3) rotate(-14deg);opacity:0;pointer-events:none;border:6px double var(--emas);color:var(--emas);font-family:"Cinzel Decorative",serif;font-size:clamp(28px,6vw,54px);padding:10px 26px;border-radius:14px;background:rgba(20,10,4,.85);text-align:center;line-height:1.1}
+.stamp.on{animation:stamp 2.4s ease forwards}
+.stamp small{display:block;font:800 16px "Plus Jakarta Sans";color:#fff;margin-top:6px}
+@keyframes stamp{15%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9) rotate(-8deg)}}
+.next{margin-top:22px;display:none;text-align:center}.next.on{display:block;animation:cardIn .5s}
+.extra{margin-top:22px}
+/* sort game */
+.tokens{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border-radius:14px;border:1.5px dashed var(--line)}
+.tok{padding:10px 16px;border-radius:999px;background:#f3e3c3;color:#3a2a14;font-weight:800;font-size:15px;box-shadow:0 4px 0 #a88a55;min-height:44px;touch-action:none;user-select:none;transition:transform .2s}
+.tok.sel{transform:translateY(-4px) scale(1.05);background:var(--emas);box-shadow:0 4px 0 #9a6c12}
+.tok.drag{position:fixed;z-index:90;pointer-events:none;transform:scale(1.1) rotate(-4deg)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bin{min-height:150px;border-radius:16px;padding:12px;border:2px solid;display:flex;flex-direction:column;gap:8px;transition:.2s}
+.bin h5{margin:0 0 4px;font:400 20px Marcellus;text-align:center}
+.bin.pj{border-color:#d9734f;background:rgba(217,115,79,.14)}.bin.jg{border-color:#3fb3a2;background:rgba(63,179,162,.14)}
+.bin.hot{transform:scale(1.03);box-shadow:0 0 0 4px rgba(240,184,74,.4)}
+.bin .tok{align-self:center;cursor:default}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+/* map */
+.mapbox{border-radius:16px;overflow:hidden;background:#173640;border:1px solid var(--line)}
+.mapbox svg{display:block;width:100%;height:auto}
+.land{fill:#efe6d2;stroke:#8d7b5c;stroke-width:1}
+.zone{transition:opacity .6s,fill .6s;opacity:0;pointer-events:none}
+.river{fill:none;stroke:#3a9ab5;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.river.flow{stroke-dasharray:8 10;stroke:#d8f0f7;stroke-width:1.6;animation:flow 2.8s linear infinite}
+.mk{cursor:pointer}.mk circle.dot{stroke:#fff;stroke-width:2.5;transition:r .2s}.mk:hover circle.dot,.mk.sel circle.dot{r:11}
+.mk .pls{fill:none;stroke-width:2;animation:pl 2s ease-out infinite;transform-box:fill-box;transform-origin:center;pointer-events:none}
+@keyframes pl{from{transform:scale(.6);opacity:1}to{transform:scale(2.6);opacity:0}}
+.mk text,.lbl{font:700 13px "Plus Jakarta Sans",sans-serif;fill:#2a2118;paint-order:stroke;stroke:#efe6d2;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.mk.minor text{opacity:0;transition:opacity .3s}.mk.minor.sel text,.mk.minor:hover text{opacity:1}
+.sea{font:italic 600 14px "Plus Jakarta Sans";fill:#8cc3d2}
+.arrow{pointer-events:none;fill:none;stroke:#b8492c;stroke-width:4;stroke-dasharray:10 8;marker-end:url(#ah);opacity:0;transition:opacity .5s}
+.arrow.on{opacity:1;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.era{display:flex;gap:8px;margin:12px 0}
+.era button{flex:1;min-height:46px;border-radius:12px;background:var(--glass);border:1.5px solid var(--line);font-weight:800}
+.era button.on{background:var(--ac);color:#25160a;border-color:var(--ac)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.info{background:rgba(255,255,255,.06);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.info .tag{display:inline-block;font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--bata);color:#fff;margin-bottom:6px}
+.info h4{font:400 21px Marcellus;margin:0 0 4px}
+.info p{margin:0;font-size:15px}
+/* scratch */
+.digs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dig{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:#000;border:2px solid #6b4a2a}
+.dig img{width:100%;height:100%;object-fit:cover}
+.dig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.dig .cap{position:absolute;left:0;right:0;bottom:0;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;font-weight:800;opacity:0;transition:.5s}
+.dig.found{border-color:var(--emas)}.dig.found .cap{opacity:1}
+.dig .pct{position:absolute;top:6px;left:6px;font-size:12px;font-weight:800;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:99px;pointer-events:none}
+.found-info{margin-top:12px}
+/* order game */
+.olist{display:grid;gap:8px;counter-reset:o}
+.oitem{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:54px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid var(--line);font-weight:700;text-align:left;transition:transform .3s,background .2s,border-color .2s}
+.oitem::before{counter-increment:o;content:counter(o);width:32px;height:32px;flex:none;border-radius:50%;background:var(--ac);color:#25160a;display:grid;place-items:center;font-weight:800}
+.oitem.sel{border-color:var(--emas);background:rgba(240,184,74,.18);transform:scale(1.02)}
+.oitem.ok{border-color:#5fd3a8;background:rgba(95,211,168,.18)}.oitem.bad{border-color:#ff8c75;background:rgba(255,140,117,.15)}
+.oitem small{margin-left:auto;color:var(--mute);font-weight:600}
+/* hotspots */
+.hs{position:relative;border-radius:14px;overflow:hidden}
+.hs img{width:100%;aspect-ratio:1376/768;object-fit:cover}
+.dotb{z-index:4;position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;display:grid;place-items:center}
+.dotb::before{content:"?";width:28px;height:28px;border-radius:50%;background:var(--emas);color:#3a2405;font-weight:800;display:grid;place-items:center;border:3px solid #fff;animation:ring 1.6s infinite}
+.dotb.seen::before{content:"✓";background:var(--giok);color:#fff;animation:none}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(240,184,74,.8)}70%{box-shadow:0 0 0 16px rgba(240,184,74,0)}100%{box-shadow:0 0 0 0 rgba(240,184,74,0)}}
+.tip{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;background:rgba(14,10,6,.9);border:1px solid var(--emas);border-radius:12px;padding:12px 14px;font-size:14.5px;transform:translateY(140%);transition:transform .35s}
+.tip.on{transform:none}.tip b{display:block;font:400 19px Marcellus;color:var(--emas)}
+.seg{display:flex;gap:8px;margin-bottom:10px}
+.seg button{flex:1;min-height:44px;border-radius:12px;background:var(--glass);border:1.5px solid var(--line);font-weight:800}
+.seg button.on{background:var(--ac);color:#25160a;border-color:var(--ac)}
+.scroll-r{margin-top:14px;border-radius:14px;background:linear-gradient(90deg,#7a5526,#d9b574 6%,#ecd39f 50%,#d9b574 94%,#7a5526);color:#3b2a12;overflow:hidden;max-height:62px;transition:max-height .8s ease}
+.scroll-r.on{max-height:420px}
+.scroll-r button{width:100%;min-height:62px;font:400 20px Marcellus;color:#3b2a12}
+.scroll-r div{padding:0 22px 18px;font-size:15px}
+/* swipe */
+.swipe{position:relative;height:300px;margin:6px 0 12px}
+.sw{position:absolute;inset:0;border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:linear-gradient(160deg,#f6e7c8,#e2c58f);color:#3a2812;box-shadow:0 14px 30px rgba(0,0,0,.4);touch-action:none;user-select:none;font:400 clamp(20px,2.4vw,25px)/1.3 Marcellus;cursor:grab}
+.sw small{font:700 13px "Plus Jakarta Sans";color:#7a5526;margin-bottom:10px}
+.sw .st{position:absolute;top:18px;font:800 20px "Plus Jakarta Sans";padding:4px 12px;border:3px solid;border-radius:10px;opacity:0}
+.sw .st.f{right:18px;color:#1f8a5e;transform:rotate(12deg)}.sw .st.k{left:18px;color:#b8492c;transform:rotate(-12deg)}
+.swbtns{display:flex;gap:12px;justify-content:center}
+.swbtns .btn{min-width:130px}
+.swfb{min-height:3.4em;font-size:15px;margin-top:10px;text-align:center}
+/* lontar */
+.lontar{width:100%;text-align:left;margin-bottom:10px}
+.lontar .strip{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:linear-gradient(180deg,#ecd39f,#d9b574 60%,#c79e59);color:#3b2a12;box-shadow:inset 0 0 0 1px rgba(80,50,10,.25),0 6px 14px -8px rgba(0,0,0,.6)}
+.lontar .strip::before,.lontar .strip::after{content:"";width:10px;height:10px;border-radius:50%;background:#7a5526;flex:none}
+.lontar .strip::after{margin-left:auto}
+.lontar .tx{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.lontar .t{font:400 19px Marcellus}.lontar .a{font-size:13.5px;opacity:.8}
+.lontar .body{max-height:0;overflow:hidden;transition:max-height .5s;margin:0 10px;background:rgba(255,255,255,.07);border-radius:0 0 12px 12px}
+.lontar.open .body{max-height:300px}.lontar .body div{padding:12px 16px;font-size:15px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match>div{display:grid;gap:8px;align-content:start}
+.match button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.07);padding:8px 12px;font-weight:700;text-align:left;font-size:15px;transition:.2s}
+.match button.sel{border-color:var(--emas);background:rgba(240,184,74,.2)}
+.match button.ok{border-color:#5fd3a8;background:#1f6f58;pointer-events:none}
+/* VN */
+.vn{position:relative;border-radius:var(--r);overflow:hidden;min-height:480px;background:#000;border:1px solid var(--line)}
+.vn .vbg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .8s,transform 8s linear,filter 1s}
+.vn .yr{position:absolute;left:18px;top:14px;font:700 clamp(30px,5vw,54px) "Cinzel Decorative";color:#fff;text-shadow:0 2px 20px #000}
+.vbox{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(12,8,5,.88);border:1.5px solid var(--emas);border-radius:16px;padding:16px 18px 14px;min-height:150px;cursor:pointer}
+.vname{position:absolute;top:-16px;left:18px;background:var(--emas);color:#2a1806;font-weight:800;padding:3px 14px;border-radius:999px;font-size:14px}
+.vtext{font-size:clamp(15.5px,1.6vw,18px);min-height:4.2em}
+.vhint{font-size:12.5px;color:var(--mute);text-align:right}
+.vchoice{display:grid;gap:8px;margin-top:8px}
+.vchoice button{min-height:48px;text-align:left;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1.5px solid var(--line);font-weight:700}
+.vchoice button.ok{background:#1f6f58;border-color:#5fd3a8}.vchoice button.bad{background:#7a2617;border-color:#ff8c75}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.chain div{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px;position:relative}
+.chain b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ac);color:#25160a;margin-bottom:6px}
+/* coverflow */
+.cf{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 0 20px;perspective:1100px;scrollbar-width:none}
+.cf::-webkit-scrollbar{display:none}
+.cf .sp{flex:0 0 calc(50% - 130px)}
+.cfi{flex:0 0 260px;scroll-snap-align:center;transition:transform .15s,filter .15s;transform-style:preserve-3d}
+.cfi button{display:block;width:100%;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.cfi img{width:100%;height:330px;object-fit:cover}
+.cfcap{text-align:center;min-height:120px;max-width:640px;margin:0 auto}
+.cfcap h4{font:400 26px Marcellus;margin:0 0 6px;color:var(--ac)}
+.cfcap small{display:block;color:var(--mute);font-size:12.5px;margin-top:6px}
+.lb{position:fixed;inset:0;z-index:95;background:rgba(5,4,3,.94);display:none;place-items:center;padding:20px}
+.lb.on{display:grid}.lb img{max-height:80vh;width:auto;border-radius:10px}
+.lb .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.hearts{font-size:24px;letter-spacing:2px}
+.hearts .lost{filter:grayscale(1);opacity:.35}
+.timer{flex:1;min-width:140px;height:12px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff8c75,var(--emas),var(--giok));transform-origin:left;transition:transform .2s linear}
+.combo{font-weight:800;color:var(--emas)}
+.qq{font:400 clamp(22px,3vw,32px)/1.25 Marcellus;margin:6px 0 16px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qopts button{min-height:64px;padding:12px 16px;border-radius:16px;font-weight:800;font-size:16px;text-align:left;display:flex;align-items:center;gap:12px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .15s}
+.qopts button:active{transform:translateY(3px)}
+.qopts button b{flex:none;width:34px;height:34px;border-radius:10px;background:rgba(0,0,0,.25);display:grid;place-items:center}
+.qopts button:nth-child(1){background:#b8492c}.qopts button:nth-child(2){background:#2a7f86}.qopts button:nth-child(3){background:#a7781c}.qopts button:nth-child(4){background:#6b4f9a}
+.qopts button.dim{opacity:.35}.qopts button.ok{outline:4px solid #7dffcb}.qopts button.bad{outline:4px solid #ffb3a3;animation:shake .4s}
+.qfb{min-height:3em;margin-top:14px}
+.result{text-align:center}
+.result .big{font:700 clamp(70px,13vw,140px)/1 "Cinzel Decorative";color:var(--emas)}
+.rank{display:inline-block;margin:10px 0;padding:8px 20px;border-radius:999px;background:var(--bata);font-weight:800;font-size:18px}
+/* summary */
+details{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{cursor:pointer;padding:15px 18px;font-weight:800;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--emas);font-size:22px;line-height:1}details[open] summary::after{content:"–"}
+details>div{padding:0 18px 16px}
+.glos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.glos div{border-left:4px solid var(--bata);padding:4px 0 4px 12px;font-size:15px}.glos b{display:block}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,200%);z-index:96;background:#1e140b;border:1.5px solid var(--emas);padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .4s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.toast.on{transform:translate(-50%,0)}
+.float{position:fixed;z-index:97;font:800 22px "Plus Jakarta Sans";color:var(--emas);pointer-events:none;animation:fl 1.1s ease-out forwards;text-shadow:0 2px 8px #000}
+@keyframes fl{to{transform:translateY(-70px);opacity:0}}
+@media(max-width:900px){.cgrid,.mapgrid{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.qopts{grid-template-columns:1fr}.digs{gap:6px}.bins{gap:8px}.tok{padding:8px 12px;font-size:14px}.cfi{flex-basis:220px}.cfi img{height:280px}.cf .sp{flex-basis:calc(50% - 110px)}.vn{min-height:520px}.chain{grid-template-columns:1fr}.nlabel b{font-size:16px}.swipe{height:280px}.node{width:80px;height:80px;margin:-40px 0 0 -40px}.node .disc{width:74px;height:74px;font-size:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.title span{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="hud" id="hud">
+  <button class="ib" id="hHome" aria-label="Kembali ke layar pembuka" title="Layar pembuka" hidden>🏠</button>
+  <button class="ib" id="hMap" aria-label="Kembali ke peta perjalanan" title="Peta perjalanan" hidden>🗺</button>
+  <span class="sp"></span>
+  <button class="ib" id="hSnd" aria-label="Suara">🔊</button>
+  <button class="xpchip" id="hXp" aria-label="Poin XP"><span class="coin">XP</span><span id="xpN">0</span></button>
+</div>
+
+<!-- HOME -->
+<section class="scr on" id="home" aria-label="Halaman awal">
+  <div class="bgimg" style="background-image:url(img/ilus-istana.jpg)"></div><div class="shade"></div>
+  <canvas class="fx" id="fxHome"></canvas>
+  <div class="wrap">
+    <div>
+      <div class="jw" aria-hidden="true">ꦥꦤ꧀ꦗꦭꦸ ꦗꦪꦠꦶ</div>
+      <h1 class="title" id="ttl" aria-label="Kerajaan Kediri">Kerajaan Kediri</h1>
+      <p class="sub">Naiki perahu, susuri Sungai Brantas, dan buka 8 dermaga sejarah. Selesaikan misi di setiap bab, kumpulkan XP, lalu taklukkan Ujian Sang Pujangga.</p>
+      <button class="btn start" id="go">⛵ Mulai Petualangan</button>
+      <div class="stats"><div><b>1042–1222</b><small>masa berdiri</small></div><div><b>8 bab</b><small>+ ujian akhir</small></div><div><b>Daha</b><small>ibu kota</small></div></div>
+    </div>
+  </div>
+  <div class="credit">Ilustrasi: dibuat dengan Gemini (AI)</div>
+</section>
+
+<!-- JOURNEY MAP -->
+<section class="scr" id="peta" aria-label="Peta perjalanan">
+  <div class="jhead">
+    <span class="pill">Peta Perjalanan</span>
+    <h2>Susuri Sungai Brantas</h2>
+    <p style="color:var(--mute);margin:0">Ketuk dermaga yang menyala. Bab berikutnya terbuka setelah misimu selesai.</p>
+    <div class="jbar"><i id="jbar"></i></div>
+  </div>
+  <div class="journey" id="journey"></div>
+  <div class="jfoot">
+    <button class="btn ghost" data-go="home">🏠 Layar pembuka</button>
+    <button class="btn ghost" data-go="rangkuman">📜 Rangkuman & Glosarium</button>
+    <button class="toggle" id="tAll" aria-pressed="false"><i></i>Mode guru: buka semua bab</button>
+    <button class="btn ghost" id="reset">↺ Mulai ulang</button>
+  </div>
+</section>
+
+<div id="chapters"></div>
+
+<!-- SUMMARY -->
+<section class="scr" id="rangkuman" aria-label="Rangkuman">
+  <div class="bgimg" style="background-image:url(img/ilus-pujangga.jpg)"></div><div class="shade"></div>
+  <div class="chap">
+    <div class="chead"><div class="num">✦</div><div><h2>Rangkuman & Glosarium</h2><p>Inti materi Kerajaan Kediri dalam lima lempir lontar.</p></div></div>
+    <div class="cgrid">
+      <div class="panel">
+        <details open><summary>1. Berdirinya Kediri</summary><div>Airlangga membagi kerajaannya (1042) menjadi Jenggala dan Panjalu (Kediri). Wilayah Jenggala meliputi Malang dan delta Sungai Brantas dengan pelabuhan Surabaya, Rembang, dan Pasuruan. Wilayah Kediri meliputi Kediri dan Madiun sekarang.</div></details>
+        <details><summary>2. Raja-raja awal</summary><div>Kediri adalah kerajaan agraris dengan raja pertama Sri Samarawijaya, lalu berturut-turut Sri Jayawarsa dan Bameswara. Tidak ada catatan tertulis terutama tentang kedua nama terakhir.</div></details>
+        <details><summary>3. Perang saudara & puncak kejayaan</summary><div>Perang Jenggala–Kediri diabadikan dalam Kakawin Bharatayuddha (1157) karya Mpu Sedah dan Mpu Panuluh. Jayabhaya menguasai Jenggala sehingga Kediri menjadi satu-satunya kerajaan di Jawa Timur. Jayabhaya terkenal dengan ramalannya (Jangka Jayabhaya). Kediri berkembang sebagai negara agraris dan maritim; jabatan Senapati Sarwajala setara laksamana.</div></details>
+        <details><summary>4. Kemajuan sastra</summary><div>Raja Kameswara (1182) terkenal karena sastra Jawa berkembang pesat: kakawin dan cerita Panji. Ia menikah dengan Putri Kirana (Chandrakirana) dari Jenggala; kisahnya ditulis Mpu Dharmaja dalam Kakawin Smaradahana. Kameswara dikisahkan sebagai titisan Dewa Kamajaya.</div></details>
+        <details><summary>5. Keruntuhan</summary><div>Pada 1185 Kameswara digantikan Kertajaya (Prabu Dandang Gendis). Kertajaya berselisih dengan para brahmana. Bersekutu dengan brahmana, Ken Arok, akuwu Tumapel, mengalahkan Kertajaya di Ganter (1222). Berakhirlah kekuasaan Dinasti Isyana di Jawa Timur.</div></details>
+      </div>
+      <div class="panel">
+        <h3>Glosarium</h3>
+        <div class="glos">
+          <div><b>Akuwu</b>Kepala daerah setingkat bupati.</div>
+          <div><b>Brahmana</b>Golongan pendeta Hindu.</div>
+          <div><b>Kakawin</b>Puisi Jawa Kuno berirama dengan metrum India.</div>
+          <div><b>Lontar</b>Daun siwalan kering sebagai media tulis.</div>
+          <div><b>Prasasti</b>Tulisan resmi pada batu atau logam.</div>
+          <div><b>Senapati Sarwajala</b>Panglima angkatan laut, setara laksamana.</div>
+          <div><b>Dinasti Isyana</b>Wangsa keturunan Mpu Sindok yang memerintah Medang, Kahuripan, dan Kediri.</div>
+          <div><b>Titisan</b>Penjelmaan dewa dalam diri manusia.</div>
+        </div>
+        <h3 style="margin-top:22px">Refleksi</h3>
+        <p>Airlangga membagi kerajaan agar kedua putranya tidak berperang, tetapi perang tetap terjadi. Pelajaran apa yang bisa kita ambil tentang menyelesaikan perselisihan secara damai?</p>
+        <h3 style="margin-top:22px">Kredit</h3>
+        <p style="font-size:13.5px;color:var(--mute)">Ilustrasi suasana dibuat dengan Gemini (AI). Foto Wikimedia Commons: Arca Wisnu (Gunawan Kartapranata, CC BY-SA 3.0); Prasasti Hantang (Museum Nasional Indonesia, CC BY-SA 4.0); Prasasti Geneng (Rakehino, CC0); Candi Penataran (Pandu Aji Wirawan, CC BY-SA 4.0); Gua Selomangleng (Pemerintah Kota Kediri, domain publik; G.F.J. Bley/Tropenmuseum, CC BY-SA 3.0); Situs Tondowongso (Moreblazz, CC BY 3.0); Gunung Kelud (Lutfi adn, CC BY-SA 4.0); Sungai Brantas (NFarras, CC BY-SA 4.0); Lontar (Eka343, CC BY-SA 4.0). Garis pantai peta: Natural Earth. Bacaan lanjut: <a style="color:var(--emas)" href="https://id.wikipedia.org/wiki/Kerajaan_Kadiri">Kerajaan Kadiri (Wikipedia)</a>.</p>
+        <button class="btn" data-go="peta">🗺 Kembali ke peta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stamp" id="stamp">Misi Selesai<small id="stampXp">+30 XP</small></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto diperbesar"><button class="ib x" id="lbX" aria-label="Tutup">✕</button><div><img id="lbImg" alt=""><p id="lbCap" style="text-align:center;max-width:70ch;margin:12px auto 0;font-size:15px"></p></div></div>
+<div class="toast" id="toast" role="status"></div>
+<canvas class="fx" id="confetti" style="z-index:85"></canvas>
+
+<script>
+{
+const MAP={"pj":"M125.1,234.4L293.2,221.4L396.6,260.5L409.5,338.7L427.6,404L409.5,482.3L254.4,495.4L125.1,469.3Z","jg":"M422.4,182.3L551.7,156.2L603.4,234.4L642.2,299.6L616.4,390.9L551.7,495.4L435.4,495.4L427.6,404L409.5,338.7L396.6,260.5Z","d":"M718.673,520.869L721.465,522.193L723.327,526.166L723.327,529.697L722.396,531.021L718.673,531.463L712.157,533.229L691.679,533.229L688.887,531.463L687.956,527.49L688.887,523.517L692.61,520.869L691.679,518.662L690.748,516.897L703.78,519.986ZM-5,87.942L7.522,61.917L10.315,50.488L12.177,40.819L12.177,29.831L14.038,24.997L15.9,21.921L16.831,18.845L14.038,13.132L19.623,11.814L22.416,10.056L26.139,3.905L29.862,1.708L42.894,-3.565L49.41,-4.883L49.781,-5L91.856,-5L91.856,-5L92.228,-4.883L96.882,-4.444L99.674,-4.883L99.798,-5L105.346,-5L105.346,-5L106.19,-4.004L106.19,-3.126L109.913,-0.489L112.706,1.708L114.567,5.223L116.429,15.329L120.152,24.558L130.391,51.807L135.046,61.478L136.907,62.796L137.838,63.236L139.7,62.796L188.103,68.511L193.688,68.072L204.857,65.434L210.442,64.994L214.166,62.357L222.543,49.609L227.197,45.214L233.713,49.609L248.606,52.247L256.984,55.763L259.776,58.401L268.154,69.391L272.808,73.787L279.323,79.502L284.908,83.459L290.493,86.537L308.179,90.934L318.418,92.253L323.072,93.132L327.726,93.572L333.311,91.373L341.689,86.976L347.274,85.657L351.928,86.976L360.305,95.77L375.198,115.559L379.853,118.637L385.438,119.957L396.607,119.957L407.777,118.197L416.155,115.119L418.947,114.679L430.117,114.679L434.771,113.8L445.941,110.281L451.526,109.402L460.834,111.161L465.488,112.48L467.35,111.601L469.212,110.281L470.143,109.402L475.728,110.721L479.451,113.8L483.174,117.318L486.897,119.957L492.482,121.716L498.067,121.716L501.791,119.077L503.652,113.8L502.722,110.281L503.652,108.522L504.583,108.083L508.306,109.402L510.168,110.721L512.03,113.36L512.961,115.998L513.891,118.197L513.891,123.915L509.237,134.031L508.306,140.629L509.237,143.268L515.753,152.066L517.615,153.825L520.407,155.145L524.13,153.385L527.854,152.946L529.715,157.345L521.338,159.984L517.615,161.744L515.753,163.944L516.684,167.024L518.546,171.423L521.338,175.383L524.13,177.143L527.854,178.903L532.508,183.303L534.37,188.584L533.439,193.424L529.715,195.185L513.891,193.424L518.546,199.145L525.061,203.106L539.024,209.708L542.747,205.307L546.47,200.466L550.194,196.505L556.709,195.185L560.433,196.945L564.156,200.025L566.948,204.426L570.672,211.468L571.603,215.429L571.603,219.391L569.741,229.075L568.81,233.477L568.81,244.042L566.948,249.325L556.709,255.93L554.848,260.333L554.848,281.47L576.257,297.766L608.836,311.861L613.49,313.183L620.936,313.183L625.59,314.064L631.175,315.826L635.83,320.232L645.138,329.043L650.723,333.008L659.1,335.211L664.685,337.414L668.408,338.296L670.27,337.855L675.855,336.533L678.647,336.092L684.232,338.736L689.817,347.108L693.541,348.871L700.056,347.99L704.711,345.786L714.019,340.058L723.327,335.211L728.912,333.449L734.497,332.568L738.22,331.246L746.598,326.84L753.113,325.959L786.623,330.805L789.416,330.365L795.001,328.162L797.793,327.281L803.378,327.721L813.617,331.686L819.202,332.568L823.856,331.246L827.58,328.602L833.164,321.994L837.819,319.791L841.542,319.791L845.265,321.113L851.781,321.994L857.366,321.553L861.089,319.791L878.775,304.373L887.152,302.611L894.599,307.456L904.838,320.672L911.354,325.959L919.731,329.043L925.316,329.483L936.486,326.399L942.071,325.959L945.794,327.281L955.103,336.092L958.826,338.736L961.618,339.617L964.411,340.058L970.927,339.617L973.719,339.617L975.581,340.939L980.235,344.905L990.474,350.193L994.197,354.159L996.059,359.888L995.128,365.617L994.197,376.636L993.266,378.399L989.543,383.248L988.612,386.334L988.612,389.42L989.543,391.624L990.474,393.387L990.474,395.151L990.474,407.495L979.304,445.42L969.996,497.478L969.065,504.98L967.203,510.718L967.203,513.366L968.134,516.455L970.927,522.193L971.857,534.111L971.857,539.85L975.581,542.058L978.373,538.967L979.304,532.346L980.235,520.869L983.958,525.283L985.82,533.67L984.889,550.888L986.751,556.186L990.474,561.485L994.197,565.459L998.851,567.225L1003.505,567.225L1005,567.58L1005,602.649L1005,602.649L996.059,599.467L990.474,598.583L975.581,599.467L969.996,597.7L970.927,593.724L976.512,587.099L974.65,577.824L965.342,569.433L953.241,563.693L943.002,563.693L931.832,570.316L926.247,572.525L923.455,569.875L919.731,565.901L913.215,566.784L902.046,570.758L899.253,570.758L889.945,568.992L888.083,567.667L885.291,562.809L883.429,561.926L877.844,563.251L873.19,565.459L869.467,565.901L866.674,561.926L866.674,559.277L867.605,555.303L868.536,552.212L865.743,550.888L862.951,551.329L857.366,553.978L854.573,554.861L850.85,553.978L843.404,551.771L836.888,549.122L833.164,545.59L831.303,546.914L830.372,547.356L830.372,547.797L829.441,549.563L828.51,545.59L826.649,536.76L824.787,534.994L821.064,535.436L816.41,536.76L812.686,538.967L811.755,541.175L810.825,542.058L808.032,542.058L803.378,542.058L802.447,541.175L803.378,536.76L802.447,534.994L799.655,532.787L796.862,532.787L794.07,533.67L790.347,533.229L786.623,530.58L781.969,523.959L779.177,522.193L770.799,520.869L768.938,519.545L766.145,516.014L764.283,515.131L755.906,516.455L753.113,516.014L742.874,510.718L741.013,508.952L740.082,507.187L738.22,503.656L737.289,502.774L731.705,501.891L727.05,504.098L723.327,505.863L718.673,503.656L705.641,488.653L700.056,484.682L688.887,480.269L678.647,477.181L667.478,476.299L634.899,480.269L622.798,482.917L613.49,488.653L600.458,503.656L591.15,509.394L582.772,506.304L579.049,506.746L573.464,502.332L572.533,503.656L571.603,505.863L568.81,507.628L566.948,508.07L564.156,507.187L562.294,505.422L560.433,504.98L556.709,507.187L552.986,510.718L551.124,512.042L547.401,512.924L542.747,513.366L539.024,514.248L536.231,516.455L531.577,520.869L527.854,518.221L515.753,512.924L506.445,511.159L492.482,506.304L472.004,506.304L468.281,505.422L464.558,503.215L460.834,501.008L455.249,501.008L456.18,498.361L457.111,497.478L452.457,493.507L445.941,490.859L439.425,489.977L433.84,489.977L431.048,490.859L424.532,493.507L420.809,493.507L418.947,492.183L418.016,491.3L416.155,489.977L411.501,488.653L364.029,483.799L358.444,481.593L350.066,476.74L348.205,476.74L341.689,481.152L339.827,482.034L338.896,482.917L337.035,482.917L331.45,481.593L325.865,475.416L321.211,474.093L314.695,474.534L311.902,474.093L309.11,473.21L306.317,471.446L304.456,471.004L301.663,472.328L298.871,477.622L298.871,482.917L298.871,486.888L293.286,488.653L292.355,486.888L291.424,483.799L289.563,480.711L286.77,479.387L284.908,480.269L283.047,482.917L282.116,488.653L281.185,489.535L279.323,492.183L279.323,494.389L283.047,496.596L283.047,498.361L282.116,500.126L279.323,501.008L273.738,500.126L268.154,497.478L264.43,493.507L262.569,488.653L260.707,488.653L257.914,492.183L253.26,491.3L244.883,486.888L241.16,486.447L237.436,489.094L232.782,489.977L215.096,485.564L213.235,481.593L214.166,478.505L213.235,476.299L209.512,474.093L206.719,474.093L202.996,475.857L200.203,475.857L198.342,475.416L195.549,473.21L192.757,472.328L179.725,472.328L176.933,472.769L175.071,471.887L172.279,469.681L170.417,468.799L167.624,469.24L165.763,470.122L164.832,471.446L143.423,477.622L141.561,477.622L139.7,474.975L139.7,472.328L137.838,470.122L135.046,469.24L132.253,468.799L128.53,467.034L127.599,463.946L127.599,460.417L125.737,458.211L123.876,458.211L122.945,460.417L122.014,462.623L120.152,464.828L118.291,468.357L116.429,470.122L114.567,470.563L103.397,470.563L98.743,469.24L81.058,461.74L59.649,456.447L25.208,454.241L23.346,453.8L19.623,449.83L16.831,448.948L11.246,448.507L5.661,446.302L-3.647,441.891L-3.647,443.655L-5,443.057L-5,87.942ZM1005,474.15L996.059,460.858L990.474,435.717L992.336,428.661L999.782,427.338L1005,427.75L1005,474.15ZM887.152,120.836L891.806,123.035L899.253,125.674L902.976,129.193L907.63,138.429L900.184,138.869L888.083,146.347L870.397,148.546L863.882,154.705L858.297,156.025L851.781,155.585L847.127,158.665L841.542,167.903L845.265,169.223L848.058,171.863L848.058,174.503L842.473,176.703L831.303,177.583L817.34,175.823L798.724,172.743L794.07,172.743L788.485,171.863L782.9,177.143L774.522,176.703L769.868,179.343L767.076,183.303L765.214,187.264L764.283,190.784L762.422,193.424L760.56,198.265L758.698,203.986L754.044,205.747L749.39,207.947L747.529,205.747L744.736,203.106L738.22,200.906L725.189,202.226L686.094,200.025L681.44,197.825L676.786,197.385L664.685,201.346L659.1,200.466L657.238,191.664L656.308,189.464L654.446,187.704L654.446,186.384L657.238,184.623L657.238,182.423L654.446,181.983L647.93,179.343L646.069,179.783L645.138,182.863L645.138,187.704L643.276,189.904L646.069,192.984L651.654,196.065L654.446,199.145L653.515,202.226L649.792,203.546L569.741,185.063L558.571,184.623L550.194,185.063L545.539,184.623L543.678,181.543L542.747,173.623L543.678,170.103L545.539,166.584L543.678,164.824L541.816,168.343L539.024,167.024L537.162,163.064L537.162,158.225L537.162,153.385L539.024,152.066L542.747,151.626L547.401,150.306L554.848,145.907L562.294,138.869L576.257,123.475L575.326,119.517L583.703,116.438L594.873,115.119L602.32,114.679L611.628,114.679L633.968,112.041L654.446,115.559L687.025,115.119L731.705,112.48L752.183,115.998L790.347,111.601L821.064,112.48L855.504,108.083L866.674,109.402L872.259,111.161L877.844,113.8L882.498,116.878ZM1005,184.623L1004.436,184.623L1002.575,183.303L1003.505,180.663L1004.436,178.903L1005,178.37L1005,184.623ZM969.996,166.584L973.719,172.743L977.442,177.583L976.512,184.183L976.512,189.904L972.788,189.464L967.203,186.824L960.688,184.623L958.826,181.543L954.172,181.983L950.448,180.663L948.587,176.263L945.794,169.663L944.863,164.384L951.379,157.345L957.895,156.025L963.48,157.785L967.203,161.304Z","brantas":"M494.8,341.3L492.2,359.6L502.6,377.9L520.7,398.8L518.1,419.7L505.2,437.9L474.1,445.8L443.1,443.2L414.7,437.9L383.6,432.7L352.6,424.9L344.9,409.2L355.2,385.7L360.4,357L370.7,330.9L383.6,299.6L409.5,281.3L435.4,273.5L469,263.1L487.1,260.5","ksby":"M487.1,260.5L512.9,242.2L541.4,221.4L554.3,197.9","porong":"M487.1,260.5L518.1,278.7L544,283.9L564.6,286.6","madiun":"M241.4,330.9L233.7,307.4L218.2,273.5L213,247.4","solo":"M99.2,252.7L213,247.4L228.5,208.3L251.8,182.3L326.8,184.9L401.7,169.2L448.3,158.8L479.3,138L502.6,114.5","pts":{"kediri":[362.2,356.2],"madiun":[233.7,307.4],"malang":[520.7,398.8],"tumapel":[529.7,375.3],"ganter":[479.3,380.5],"hantang":[450.9,364.8],"kahuripan":[536.2,260.5],"surabaya":[551.7,208.3],"pasuruan":[591.8,311.3],"rembang":[187.1,66.4],"penataran":[411.8,408.2],"kelud":[437.4,385.7],"tondowongso":[383.6,347.9],"selomangleng":[350,354.4],"blitar":[401.7,430.1],"tulungagung":[331.9,421],"tuban":[370.7,117.1],"jombang":[417.3,286.6]}};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=Object.assign({xp:0,done:{},all:false,mute:false,got:{}},store.get('kd-adv')||{});
+const save=()=>store.set('kd-adv',S);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- sound (slendro-ish) ---------- */
+let AC=null;
+function snd(kind){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes={ok:[523,587,698],bad:[196,147],tap:[784],win:[523,587,698,784,880,1046],step:[659]}[kind]||[600];
+  notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='bad'?'sawtooth':'triangle';o.frequency.value=f;const t=AC.currentTime+i*.09;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(kind==='bad'?.08:.14,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+(kind==='win'?.6:.35));o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.7)})}catch(e){}}
+$('#hSnd').onclick=()=>{S.mute=!S.mute;save();$('#hSnd').textContent=S.mute?'🔇':'🔊';snd('tap')};$('#hSnd').textContent=S.mute?'🔇':'🔊';
+
+/* ---------- XP / toast ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2300)}
+function drawXp(){$('#xpN').textContent=S.xp}
+function addXp(id,n,ev){if(id&&S.got[id])return;if(id)S.got[id]=1;S.xp+=n;save();drawXp();const c=$('#hXp');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
+  const f=document.createElement('div');f.className='float';f.textContent='+'+n;const x=ev&&ev.clientX?ev.clientX:innerWidth-80,y=ev&&ev.clientY?ev.clientY:70;f.style.left=(x-20)+'px';f.style.top=(y-20)+'px';document.body.append(f);setTimeout(()=>f.remove(),1200)}
+$('#hXp').onclick=()=>toast('XP kamu: '+S.xp+' · Bab selesai: '+Object.keys(S.done).length+' / 9');
+drawXp();
+
+/* ---------- confetti ---------- */
+const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[],cfRun=false;
+function confetti(n=140){cv.width=innerWidth;cv.height=innerHeight;const cols=['#f0b84a','#b8492c','#3fb3a2','#fff3d6','#d9734f'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:Math.random()*8+4,c:cols[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.3,l:120+Math.random()*60});
+  if(!cfRun){cfRun=true;requestAnimationFrame(cfTick)}}
+function cfTick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l-->0);parts.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+  if(parts.length)requestAnimationFrame(cfTick);else{cfRun=false;cx.clearRect(0,0,cv.width,cv.height)}}
+
+/* ---------- embers on home ---------- */
+(function(){const c=$('#fxHome'),g=c.getContext('2d');let W,H,E=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+  for(let i=0;i<60;i++)E.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.6,v:Math.random()*.6+.2,o:Math.random()*Math.PI*2});
+  const tick=()=>{if($('#home').classList.contains('on')){g.clearRect(0,0,W,H);E.forEach(e=>{e.y-=e.v;e.o+=.02;e.x+=Math.sin(e.o)*.4;if(e.y<-10){e.y=H+10;e.x=Math.random()*W}g.beginPath();g.arc(e.x,e.y,e.r,0,7);g.fillStyle='rgba(255,'+(170+Math.sin(e.o)*40|0)+',80,'+(.45+Math.sin(e.o)*.3)+')';g.shadowBlur=10;g.shadowColor='#f0b84a';g.fill()})}requestAnimationFrame(tick)};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tick();})();
+$('#ttl').innerHTML='Kerajaan Kediri'.split('').map((ch,i)=>ch===' '?'<br>':`<span style="animation-delay:${i*.06}s">${ch}</span>`).join('');
+
+/* ---------- chapters data ---------- */
+const CH=[
+ {id:'bab1',n:'I',t:'Kerajaan Terbelah',s:'Lokasi wilayah Jenggala dan Kediri',bg:'ilus-sawah.jpg',ac:'#4fc3b0',ic:'⚖',
+  cards:[['Airlangga membagi kerajaan','Pada 1042, Raja Airlangga membagi Kahuripan menjadi dua dengan bantuan Mpu Bharada agar kedua putranya tidak berebut takhta: <b>Panjalu (Kediri)</b> di barat untuk Sri Samarawijaya dan <b>Jenggala</b> di timur.'],
+         ['Wilayah Jenggala','Wilayah Kerajaan Jenggala meliputi daerah <b>Malang</b> dan <b>delta Sungai Brantas</b>, dengan pelabuhan meliputi <b>Surabaya, Rembang, dan Pasuruan</b>.'],
+         ['Wilayah Kediri','Adapun wilayah Kediri meliputi <b>Kediri dan Madiun</b> sekarang. Ibu kotanya <b>Daha</b> (Dahanapura) di tepi barat Sungai Brantas.','brantas.jpg']],
+  m:'sort',mt:'Misi: Sortir wilayah!',mh:'Seret (atau ketuk lalu ketuk kotak) setiap nama daerah ke kerajaan yang benar.'},
+ {id:'bab2',n:'II',t:'Jejak di Batu',s:'Sumber sejarah Kerajaan Kediri',bg:'kelud.jpg',ac:'#c9a4ff',ic:'⛏',
+  cards:[['Bagaimana kita tahu?','Sejarawan merangkai kisah Kediri dari tiga jenis sumber: <b>prasasti</b>, <b>berita Tiongkok</b>, dan <b>kitab</b> (karya sastra).'],
+         ['Prasasti penting','<ul><li><b>Banjaran</b> (1052): kemenangan Panjalu atas Jenggala.</li><li><b>Hantang</b> (1135): semboyan <i>"Panjalu Jayati"</i>.</li><li><b>Talan</b> (1136): anugerah sima dari Jayabhaya.</li><li><b>Jaring</b> (1181): pejabat bernama hewan, seperti Kebo dan Tikus.</li><li><b>Kamulan</b> (1194): Kertajaya mengalahkan musuh yang menyerang istana.</li></ul>'],
+         ['Berita Tiongkok','<b>Ling-wai-tai-ta</b> (1178) karya Chou K\'u-fei menyebut Kediri sebagai <i>Pu-chia-lung</i> (Panjalu). <b>Chu-fan-chi</b> (1225) karya Chau Ju-kua menyebut Jawa (Kediri) dan Sriwijaya sebagai dua kerajaan kuat dan kaya.'],
+         ['Kitab','<b>Bharatayuddha</b> dan <b>Smaradahana</b> ditulis pada masa Kediri. <b>Pararaton</b>, ditulis kemudian, mengisahkan Ken Arok dan kekalahan Kertajaya.']],
+  m:'dig',mt:'Misi: Gali situs arkeologi!',mh:'Gosok tanah di setiap kotak dengan jari atau tetikus sampai bendanya terlihat.'},
+ {id:'bab3',n:'III',t:'Takhta Wangsa Isyana',s:'Raja-raja Kerajaan Kediri',bg:'ilus-istana.jpg',ac:'#f0b84a',ic:'♛',
+  cards:[['Kerajaan agraris','Kerajaan Kediri adalah <b>kerajaan agraris</b> dengan raja pertama <b>Sri Samarawijaya</b>, putra Airlangga.'],
+         ['Raja yang misterius','Samarawijaya digantikan berturut-turut oleh <b>Sri Jayawarsa</b> dan <b>Bameswara</b>. Tidak ada catatan tertulis terutama tentang kedua nama terakhir ini.'],
+         ['Sembilan raja','<ul><li>Sri Samarawijaya · Sri Jayawarsa · Sri Bameswara</li><li><b>Jayabhaya</b> (1135–1157), puncak kejayaan</li><li>Sri Sarweswara · Sri Aryeswara · Sri Gandra</li><li><b>Kameswara</b> (1182–1185), zaman sastra</li><li><b>Kertajaya</b> (1185–1222), raja terakhir</li></ul>']],
+  m:'order',mt:'Misi: Susun urutan raja!',mh:'Ketuk dua kartu untuk menukar posisinya, lalu periksa.'},
+ {id:'bab4',n:'IV',t:'Panjalu Jayati!',s:'Perang saudara dan masa kejayaan Jayabhaya',bg:'ilus-pelabuhan.jpg',ac:'#6ec8ff',ic:'⚓',
+  cards:[['Perang tak berhenti','Ternyata pembagian wilayah tidak menghentikan perang antara dua kerajaan bersaudara ini. Kisahnya diabadikan dalam <b>Kakawin Bharatayuddha</b> (1157) karya <b>Mpu Sedah dan Mpu Panuluh</b>.'],
+         ['Kediri bersatu','Ketika berhasil menguasai Jenggala pada masa <b>Jayabhaya</b>, Kediri menjadi <b>satu-satunya kerajaan</b> yang berdiri di Jawa Timur pada masa itu.'],
+         ['Sang peramal','Jayabhaya sangat terkenal dengan <b>ramalan-ramalannya</b> dan dikenal pula sebagai sastrawan. Ramalannya kemudian dibukukan dalam buku <b>Jangka Jayabhaya</b>.'],
+         ['Agraris sekaligus maritim','Pada masa Jayabhaya, Kediri mencapai <b>puncak kejayaan</b>. Adanya jabatan <b>Senapati Sarwajala</b>, setara laksamana atau panglima angkatan laut, menunjukkan kemajuan Kediri di bidang maritim.']],
+  m:'hot',mt:'Misi: Temukan semua titik rahasia!',mh:'Ada 7 titik "?" di dua ilustrasi. Temukan semuanya.'},
+ {id:'bab5',n:'V',t:'Hidup di Daha',s:'Kehidupan ekonomi, sosial, dan agama',bg:'ilus-sawah.jpg',ac:'#9be06b',ic:'🌾',
+  cards:[['Ekonomi','Lembah Brantas yang subur menghasilkan beras; Kediri mewarisi pengairan masa Airlangga (bendungan Waringin Sapta). Setelah menguasai pelabuhan Jenggala, Kediri ikut menguasai jalur rempah ke Maluku. Sebagian perdagangan memakai mata uang perak.'],
+         ['Sosial, menurut berita Tiongkok','Rakyat memakai kain sampai di bawah lutut dengan rambut diurai. Rumah bersih dan teratur. Mas kawin berupa emas. Pelanggar hukum didenda emas, tetapi pencuri dan perampok dihukum mati. Raja berpakaian sutra, bersepatu kulit, berhias emas.'],
+         ['Agama dan budaya','Agama Hindu (Waisnawa) dominan; raja-raja Kediri dipandang sebagai titisan Dewa Wisnu. Agama Buddha juga hidup. Kaum brahmana sangat berpengaruh.']],
+  m:'swipe',mt:'Misi: Fakta atau Keliru?',mh:'Geser kartu ke kanan untuk Fakta, ke kiri untuk Keliru, atau pakai tombol.'},
+ {id:'bab6',n:'VI',t:'Rak Lontar Sang Pujangga',s:'Kameswara dan berkembangnya sastra',bg:'ilus-pujangga.jpg',ac:'#ecc27a',ic:'✒',
+  cards:[['Zaman sastra','Sesudah Jayabhaya, raja yang cukup terkenal adalah <b>Kameswara</b> (1182). Pada masanya karya sastra Jawa berkembang pesat: <b>kakawin</b> dan <b>cerita Panji</b> atau kisah kepahlawanan lainnya.'],
+         ['Kisah cinta raja','Kameswara menikah dengan putri Jenggala bernama <b>Kirana</b> (Putri Chandrakirana). Kisahnya ditulis dalam <b>Kakawin Smaradahana</b> oleh <b>Mpu Dharmaja</b>.'],
+         ['Titisan dewa cinta','Kameswara dikisahkan sebagai titisan <b>Dewa Kamajaya</b>, dewa cinta yang sangat tampan, sedangkan Kirana sebagai titisan Dewi Ratih.']],
+  m:'match',mt:'Misi: Jodohkan pujangga dan karyanya!',mh:'Ketuk satu nama di kiri, lalu pasangannya di kanan.'},
+ {id:'bab7',n:'VII',t:'Bara di Ganter',s:'Keruntuhan Kerajaan Kediri',bg:'ilus-ganter.jpg',ac:'#ff8c66',ic:'⚔',
+  cards:[['Raja terakhir','Masa pemerintahan Kameswara tidak lama. Pada <b>1185</b> ia digantikan <b>Kertajaya</b> (Prabu Dandang Gendis).'],
+         ['Sumber masalah','Masa pemerintahan Kertajaya penuh ketidakstabilan. Pokok permasalahannya adalah <b>perselisihan dengan para brahmana</b>.'],
+         ['Ganter, 1222','Bersekutu dengan para brahmana, <b>Ken Arok</b>, akuwu (bupati) <b>Tumapel</b>, mengalahkan Kertajaya dalam pertempuran di <b>Ganter (1222)</b>. Kematian Kertajaya menandai berakhirnya kekuasaan <b>Dinasti Isyana</b> di Jawa Timur.']],
+  m:'vn',mt:'Misi: Saksikan kisah Ganter!',mh:'Ketuk kotak dialog untuk melanjutkan. Jawab pertanyaan di tengah cerita.'},
+ {id:'bab8',n:'VIII',t:'Warisan yang Tersisa',s:'Peninggalan Kerajaan Kediri',bg:'penataran.jpg',ac:'#e98a5f',ic:'🏛',
+  cards:[['Mengapa sedikit?','Banyak situs Kediri terkubur material letusan <b>Gunung Kelud</b>, sehingga peninggalannya tidak sebanyak kerajaan lain.'],
+         ['Yang masih bisa dilihat','Prasasti (Hantang, Geneng), arca dewa, <b>Candi Penataran</b> yang mulai dibangun masa Kediri, <b>Situs Tondowongso</b> (ditemukan 2007), dan karya-karya sastra.']],
+  m:'cf',mt:'Misi: Kunjungi museum!',mh:'Geser galeri dan lihat setidaknya 6 peninggalan.'},
+ {id:'kuis',n:'★',t:'Ujian Sang Pujangga',s:'Evaluasi akhir',bg:'ilus-istana.jpg',ac:'#f0b84a',ic:'★',cards:[],m:'quiz'}
+];
+const LABEL=c=>c.id==='kuis'?'Ujian akhir':'Bab '+c.n;
+
+/* ---------- build chapter screens ---------- */
+$('#chapters').innerHTML=CH.map((c,i)=>{
+ const isQ=c.m==='quiz';
+ return `<section class="scr chapter" id="${c.id}" style="--ac:${c.ac}" aria-label="${c.t}">
+ <div class="bgimg" style="background-image:url(img/${c.bg})"></div><div class="shade"></div>
+ <div class="chap">
+  <div class="chead"><div class="num">${c.n}</div><div><span class="pill">${LABEL(c)} · ${c.ic}</span><h2>${c.t}</h2><p>${c.s}</p></div></div>
+  ${isQ?`<div class="panel" style="max-width:860px;margin:0 auto"><div id="quizBox"></div></div>`:
+  `<div class="cgrid">
+    <div class="panel"><div class="ptitle"><h3>📜 Kartu Cerita</h3><span class="pill" data-cc></span></div><div class="deck" data-deck="${i}"></div>
+      <div class="dnav"><button class="rnd" data-prev aria-label="Kartu sebelumnya">←</button><div class="dots" data-dots></div><button class="rnd go" data-nextc aria-label="Kartu berikutnya">→</button></div></div>
+    <div class="panel mission"><div class="lockov" data-lock><div><div class="lk">🔒</div><h3>Misi terkunci</h3><p style="color:var(--mute);margin:0">Baca semua kartu cerita untuk membuka misi.</p></div></div>
+      <div class="ptitle"><h3>🎯 ${c.mt}</h3></div><p style="color:var(--mute);margin-top:-6px;font-size:14.5px">${c.mh}</p><div data-m="${c.m}"></div><div class="mstatus" data-st aria-live="polite"></div></div>
+  </div>
+  <div class="extra" data-extra></div>
+  <div class="next" data-nx><button class="btn" data-go="peta">🗺 Kembali ke peta & lanjut berlayar</button></div>`}
+ </div></section>`}).join('');
+
+/* ---------- router ---------- */
+const order=CH.map(c=>c.id);
+function unlocked(i){if(S.all||i===0)return true;return !!S.done[order[i-1]]}
+let cur='home';
+function show(id,ev){const el=document.getElementById(id);if(!el)return;
+  if(ev&&ev.clientX!==undefined){el.style.setProperty('--cx',ev.clientX+'px');el.style.setProperty('--cy',ev.clientY+'px')}else{el.style.removeProperty('--cx');el.style.removeProperty('--cy')}
+  $$('.scr').forEach(s=>s.classList.toggle('on',s===el));scrollTo(0,0);cur=id;$('#hMap').hidden=(id==='home'||id==='peta');$('#hHome').hidden=(id==='home');
+  if(location.hash.slice(1)!==id){try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}}
+  if(id==='peta')drawJourney();if(INIT[id]&&!INIT[id].did){INIT[id].did=1;INIT[id]()}
+  if(id==='kuis')startQuiz();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){snd('tap');show(b.dataset.go,e)}});
+$('#go').onclick=e=>{snd('win');show('peta',e)};
+$('#hMap').onclick=e=>{snd('tap');show('peta',e)};
+$('#hHome').onclick=e=>{snd('tap');show('home',e)};
+$('#tAll').onclick=()=>{S.all=!S.all;save();$('#tAll').setAttribute('aria-pressed',S.all);drawJourney()};$('#tAll').setAttribute('aria-pressed',S.all);
+$('#reset').onclick=()=>{S={xp:0,done:{},all:false,mute:S.mute,got:{}};save();drawXp();$('#tAll').setAttribute('aria-pressed',false);drawJourney();toast('Petualangan dimulai dari awal')};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&document.getElementById(h)){const i=order.indexOf(h);if(i<0||unlocked(i))show(h)}});
+
+/* ---------- journey ---------- */
+const BOAT='<svg viewBox="0 0 80 70"><path d="M40 4v44" stroke="#5a3a17" stroke-width="3"/><path d="M42 6c14 8 22 22 22 36H42z" fill="#f3e3c3"/><path d="M38 10C28 18 22 30 22 42h16z" fill="#e7c98f"/><path d="M6 46h68l-10 16H18z" fill="#8a5a2b"/><path d="M6 46h68l-3 5H9z" fill="#b8492c"/><path d="M2 50c10-4 16 4 26 0s16 4 26 0 16 4 26 0" stroke="#7fd3e6" stroke-width="2.5" fill="none" opacity=".8"/></svg>';
+function drawJourney(){const J=$('#journey');const w=Math.min(760,J.parentElement.clientWidth);const mob=w<600;const gap=mob?150:170;const amp=w*(mob?.26:.3);const cxm=w/2;
+  const pts=CH.map((c,i)=>[cxm+Math.sin(i*1.15+.4)*amp,90+i*gap]);const H=90+(CH.length-1)*gap+90;J.style.height=H+'px';
+  let d=`M${pts[0][0]},${pts[0][1]-90}`;pts.forEach((p,i)=>{if(i===0){d+=` L${p[0]},${p[1]}`;return}const q=pts[i-1];d+=` C${q[0]},${q[1]+gap*.55} ${p[0]},${p[1]-gap*.55} ${p[0]},${p[1]}`});d+=` L${pts[pts.length-1][0]},${H}`;
+  const doneN=order.filter(id=>S.done[id]).length;$('#jbar').style.width=(100*doneN/CH.length)+'%';
+  let curI=order.findIndex((id,i)=>unlocked(i)&&!S.done[id]);if(curI<0)curI=CH.length-1;
+  J.innerHTML=`<svg viewBox="0 0 ${w} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="rvbank" d="${d}"/><path class="rv1" d="${d}"/><path class="rv2" d="${d}"/></svg>`+
+   CH.map((c,i)=>{const [x,y]=pts[i];const lk=!unlocked(i),dn=!!S.done[c.id];const right=x<cxm;
+    return `<button class="node ${lk?'lock':''} ${dn?'done':''} ${i===curI?'cur':''}" style="left:${x}px;top:${y}px" data-i="${i}" aria-label="${LABEL(c)}: ${c.t}${lk?' (terkunci)':''}"><span class="disc">${lk?'🔒':c.n}</span></button>
+    <div class="nlabel" style="top:${y-34}px;${right?`left:${x+58}px`:`left:${Math.max(4,x-58-Math.min(w*.4,250))}px`}"><small>${LABEL(c)}${dn?' · selesai ✓':lk?' · terkunci':''}</small><b>${c.t}</b></div>`}).join('')+
+   `<div class="boat" id="boat" style="left:${pts[curI][0]}px;top:${pts[curI][1]-36}px">${BOAT}</div>`;
+  $$('.node',J).forEach(n=>n.addEventListener('click',e=>{const i=+n.dataset.i;if(!unlocked(i)){snd('bad');n.classList.add('shake');setTimeout(()=>n.classList.remove('shake'),450);toast('Selesaikan misi '+LABEL(CH[i-1])+' dulu');return}snd('step');show(order[i],e)}));}
+addEventListener('resize',()=>{if(cur==='peta')drawJourney()});
+
+/* ---------- complete chapter ---------- */
+function complete(id,xp,ev){const sec=document.getElementById(id);if(S.done[id])return;S.done[id]=1;save();addXp('m-'+id,xp,ev);snd('win');confetti();
+  $('#stampXp').textContent='+'+xp+' XP';const st=$('#stamp');st.classList.remove('on');void st.offsetWidth;st.classList.add('on');
+  const nx=$('[data-nx]',sec);if(nx){nx.classList.add('on');}}
+function markDone(sec){const nx=$('[data-nx]',sec);if(nx)nx.classList.add('on')}
+
+/* ---------- story decks ---------- */
+$$('[data-deck]').forEach(dk=>{const i=+dk.dataset.deck,c=CH[i],sec=document.getElementById(c.id);let k=0,seen=new Set([0]);
+  const dots=$('[data-dots]',sec);dots.innerHTML=c.cards.map(()=>'<i></i>').join('');
+  const unlock=()=>{$('[data-lock]',sec).classList.add('gone')};
+  if(S.done[c.id]){c.cards.forEach((_,j)=>seen.add(j));unlock();markDone(sec)}
+  const draw=(dir)=>{const [h,b,img]=c.cards[k];dk.innerHTML=`<article class="scard ${dir<0?'back':''}">${img?`<img src="img/${img}" alt="">`:''}<h4>${h}</h4><div>${b}</div></article>`;
+    $$('i',dots).forEach((d,j)=>{d.className=j===k?'on':seen.has(j)?'seen':''});$('[data-cc]',sec).textContent=(k+1)+' / '+c.cards.length;
+    $('[data-prev]',sec).disabled=k===0;const last=k===c.cards.length-1;$('[data-nextc]',sec).textContent=last?'✓':'→';
+    if(seen.size===c.cards.length){unlock()}
+    const card=$('.scard',dk);card.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=card.getBoundingClientRect();card.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*8}deg)`});card.addEventListener('pointerleave',()=>card.style.transform='')};
+  $('[data-nextc]',sec).onclick=e=>{if(k<c.cards.length-1){k++;seen.add(k);snd('step');addXp(c.id+'c'+k,2,e);draw(1)}else{const was=$('[data-lock]',sec).classList.contains('gone');unlock();if(!was){snd('ok');toast('Misi terbuka! 🎯')}$('.mission',sec).scrollIntoView({behavior:'smooth',block:'start'})}};
+  $('[data-prev]',sec).onclick=()=>{if(k>0){k--;snd('tap');draw(-1)}};
+  let sx=null;dk.addEventListener('pointerdown',e=>sx=e.clientX);dk.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(dx<-50)$('[data-nextc]',sec).click();if(dx>50)$('[data-prev]',sec).click()});
+  draw(1);});
+const INIT={};const sec=id=>document.getElementById(id);const st=(id,t)=>{$('[data-st]',sec(id)).innerHTML=t};
+
+/* ===== BAB 1: sort + map ===== */
+INIT.bab1=()=>{const box=$('[data-m=sort]',sec('bab1'));const T=[['Kediri','pj'],['Madiun','pj'],['Daha','pj'],['Malang','jg'],['Delta Brantas','jg'],['Surabaya','jg'],['Rembang','jg'],['Pasuruan','jg']];
+  box.innerHTML=`<div class="tokens" id="pool">${shuffle(T).map(([n,z])=>`<button class="tok" data-z="${z}">${n}</button>`).join('')}</div><div class="bins"><div class="bin pj" data-bin="pj"><h5>Panjalu (Kediri)</h5></div><div class="bin jg" data-bin="jg"><h5>Jenggala</h5></div></div>`;
+  let sel=null,left=T.length;const pool=$('#pool');
+  const place=(tok,bin,ev)=>{if(tok.dataset.z===bin.dataset.bin){bin.append(tok);tok.classList.remove('sel');tok.disabled=true;snd('ok');addXp('s'+tok.textContent,3,ev);left--;st('bab1','Tepat! Sisa '+left+' daerah.');if(!left){st('bab1','🎉 Semua daerah berada di kerajaan yang benar!');complete('bab1',30,ev)}}else{snd('bad');bin.classList.add('shake');setTimeout(()=>bin.classList.remove('shake'),400);st('bab1','Belum tepat. Ingat: '+(tok.dataset.z==='pj'?'Kediri meliputi Kediri dan Madiun sekarang.':'Jenggala meliputi Malang, delta Brantas, dan pelabuhannya.'))}sel=null};
+  $$('.tok',box).forEach(t=>{t.addEventListener('click',()=>{if(t.disabled)return;$$('.tok',box).forEach(x=>x.classList.remove('sel'));t.classList.add('sel');sel=t;snd('tap')});
+    t.addEventListener('pointerdown',e=>{if(t.disabled)return;const ox=e.clientX,oy=e.clientY;let ghost=null;
+      const mv=ev=>{if(!ghost&&Math.hypot(ev.clientX-ox,ev.clientY-oy)>8){ghost=t.cloneNode(true);ghost.classList.add('drag');document.body.append(ghost);t.style.opacity=.3}
+        if(ghost){ghost.style.left=(ev.clientX-40)+'px';ghost.style.top=(ev.clientY-22)+'px';$$('.bin',box).forEach(b=>{const r=b.getBoundingClientRect();b.classList.toggle('hot',ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom)})}};
+      const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(ghost){ghost.remove();t.style.opacity='';const b=$$('.bin',box).find(b=>b.classList.contains('hot'));$$('.bin',box).forEach(b=>b.classList.remove('hot'));if(b)place(t,b,ev)}};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up)})});
+  $$('.bin',box).forEach(b=>b.addEventListener('click',e=>{if(sel)place(sel,b,e)}));
+  buildMap();};
+function buildMap(){const ex=$('[data-extra]',sec('bab1'));
+  ex.innerHTML=`<div class="panel"><div class="ptitle"><h3>🗺 Peta Interaktif: Lembah Brantas</h3><span class="pill">Bonus XP</span></div><div class="mapgrid"><div><div class="mapbox"><svg id="map" viewBox="130 40 760 450" role="img" aria-label="Peta wilayah Kediri dan Jenggala"></svg></div><div class="era" id="era"><button data-e="0" class="on">1042</button><button data-e="1">1135</button><button data-e="2">1157</button><button data-e="3">1222</button></div></div><div><div class="info" id="eraInfo"></div><div class="info" id="mkInfo"><span class="tag" style="background:var(--giok)">Ketuk titik di peta</span><h4>Jelajahi lokasinya</h4><p>Ibu kota, pelabuhan, tempat prasasti ditemukan, sampai lokasi pertempuran terakhir.</p></div></div></div></div>`;
+  const P=MAP.pts;
+  const MK=[{k:'kediri',c:'#f0b84a',n:'Daha (Kediri)',t:'Ibu kota',d:'Pusat Kerajaan Panjalu/Kediri, di tepi barat Sungai Brantas. Kini Kota Kediri.',lx:-14,ly:24,a:'end'},{k:'madiun',c:'#f0b84a',n:'Madiun',t:'Wilayah Kediri',d:'Wilayah Kediri meliputi Kediri dan Madiun sekarang.'},{k:'kahuripan',c:'#f0b84a',n:'Kahuripan (Jenggala)',t:'Pusat Jenggala',d:'Pusat Jenggala diperkirakan di sekitar Sidoarjo, di delta Sungai Brantas.'},{k:'malang',c:'#f0b84a',n:'Malang',t:'Wilayah Jenggala',d:'Daerah Malang termasuk wilayah Jenggala. Di sini kelak muncul Tumapel.',ly:16},{k:'surabaya',c:'#f0b84a',n:'Surabaya',t:'Pelabuhan',d:'Pelabuhan Jenggala (Hujung Galuh), kemudian menopang kekuatan maritim Kediri.',ly:-6},{k:'pasuruan',c:'#f0b84a',n:'Pasuruan',t:'Pelabuhan',d:'Pelabuhan Jenggala di pesisir utara Jawa Timur.'},{k:'rembang',c:'#f0b84a',n:'Rembang',t:'Pelabuhan',d:'Disebut dalam bahan ajar sebagai pelabuhan wilayah Jenggala.'},{minor:1,k:'tumapel',c:'#e2553c',n:'Tumapel',t:'Akuwu Ken Arok',d:'Daerah bawahan Kediri yang dipimpin akuwu Ken Arok.'},{minor:1,k:'ganter',c:'#e2553c',n:'Ganter',t:'Pertempuran 1222',d:'Tempat Ken Arok mengalahkan Kertajaya. Lokasi pastinya masih diperdebatkan; diduga di wilayah Malang bagian barat.',lx:0,ly:-14,a:'middle'},{minor:1,k:'hantang',c:'#9d7bff',n:'Ngantang',t:'Prasasti Hantang (1135)',d:'Prasasti Jayabhaya bersemboyan "Panjalu Jayati".',lx:-10,ly:-10,a:'end'},{minor:1,k:'penataran',c:'#9d7bff',n:'Candi Penataran',t:'Situs',d:'Mulai dibangun masa Kediri (Prasasti Palah, 1197).',ly:16},{minor:1,k:'tondowongso',c:'#9d7bff',n:'Tondowongso',t:'Situs',d:'Situs candi di Gurah, Kediri, ditemukan 2007.',ly:-8},{minor:1,k:'selomangleng',c:'#9d7bff',n:'Selomangleng',t:'Situs',d:'Gua pertapaan yang dikaitkan dengan Dewi Kilisuci, putri Airlangga.',lx:-12,ly:-6,a:'end'},{minor:1,k:'kelud',c:'#8a7f72',n:'G. Kelud',t:'Gunung api',d:'Letusannya berulang kali mengubur situs masa Kediri.',lx:8,ly:-8}];
+  const ERA=[{y:'1042',h:'Kahuripan dibelah dua',d:'Panjalu (Kediri) di barat dan Jenggala di timur, dengan Sungai Brantas sebagai poros.',a:[]},{y:'1135',h:'Panjalu Jayati!',d:'Jayabhaya menguasai Jenggala. Kediri menjadi satu-satunya kerajaan di Jawa Timur.',j:1,a:['war']},{y:'1157',h:'Puncak kejayaan',d:'Kediri agraris dan maritim. Bharatayuddha ditulis.',j:1,a:['sea']},{y:'1222',h:'Pertempuran Ganter',d:'Ken Arok dari Tumapel mengalahkan Kertajaya. Dinasti Isyana berakhir di Jawa Timur.',j:1,a:['ken'],dim:1}];
+  const [kx,ky]=P.kediri,[tx,ty]=P.tumapel,[gx,gy]=P.ganter,[sx,sy]=P.surabaya;
+  const svg=$('#map');svg.innerHTML=`<defs><clipPath id="landc"><path d="${MAP.d}"/></clipPath><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b8492c"/></marker></defs>
+   <text class="sea" x="560" y="80">Laut Jawa</text><text class="sea" x="600" y="470">Samudra Hindia</text><text class="sea" x="660" y="250">Selat Madura</text>
+   <path class="land" d="${MAP.d}"/><g clip-path="url(#landc)"><path id="zPJ" class="zone" d="${MAP.pj}" fill="#d9734f"/><path id="zJG" class="zone" d="${MAP.jg}" fill="#3fb3a2"/></g>
+   <text class="lbl" id="lPJ" x="230" y="400" style="font:400 20px Marcellus">PANJALU</text><text class="lbl" id="lJG" x="600" y="370" style="font:400 20px Marcellus">JENGGALA</text>
+   ${['solo','madiun','brantas','ksby','porong'].map(r=>`<path class="river" d="${MAP[r]}"/><path class="river flow" d="${MAP[r]}"/>`).join('')}
+   <text class="lbl" x="300" y="285" style="font-size:12px;font-style:italic">S. Brantas</text><text class="lbl" x="270" y="150" style="font-size:12px;font-style:italic">Bengawan Solo</text>
+   <path id="arWar" class="arrow" d="M${kx+14},${ky-14} Q450,250 ${P.kahuripan[0]-12},${P.kahuripan[1]+6}"/><path id="arSea" class="arrow" d="M${sx+8},${sy-6} Q700,120 860,140"/><path id="arKen" class="arrow" d="M${tx-8},${ty-6} Q${(tx+gx)/2},${ty-40} ${gx+6},${gy-4} M${gx-10},${gy} Q420,320 ${kx+16},${ky}"/>
+   ${MK.map((m,i)=>{const [x,y]=P[m.k];return `<g class="mk ${m.minor?'minor':''}" data-i="${i}" tabindex="0" role="button" aria-label="${m.n}"><circle class="pls" cx="${x}" cy="${y}" r="8" stroke="${m.c}"/><circle class="dot" cx="${x}" cy="${y}" r="7.5" fill="${m.c}"/><text x="${x+(m.lx??10)}" y="${y+(m.ly??4)}" text-anchor="${m.a||'start'}">${m.n}</text></g>`}).join('')}`;
+  const mq=matchMedia('(max-width:600px)');const fit=()=>svg.setAttribute('viewBox',mq.matches?'170 50 640 420':'130 40 760 450');fit();mq.addEventListener('change',fit);
+  const setEra=(i,ev)=>{const e=ERA[i];$$('#era button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#zPJ').style.opacity=e.dim?.35:.6;$('#zJG').style.opacity=e.dim?.35:.6;$('#zJG').style.fill=e.j?'#d9734f':'#3fb3a2';
+    $('#lJG').textContent=e.j?'(dikuasai Kediri)':'JENGGALA';$('#lPJ').textContent=e.j?'KEDIRI':'PANJALU';['war','sea','ken'].forEach(a=>$('#ar'+a[0].toUpperCase()+a.slice(1)).classList.toggle('on',e.a.includes(a)));
+    $('#eraInfo').innerHTML=`<span class="tag">Tahun ${e.y}</span><h4>${e.h}</h4><p>${e.d}</p>`;if(ev){snd('step');addXp('era'+i,3,ev)}};
+  $$('#era button').forEach(b=>b.addEventListener('click',e=>setEra(+b.dataset.e,e)));setEra(0);
+  const selMk=(g,ev)=>{$$('.mk',svg).forEach(x=>x.classList.remove('sel'));g.classList.add('sel');const m=MK[+g.dataset.i];$('#mkInfo').innerHTML=`<span class="tag" style="background:${m.c};color:#1a1208">${m.t}</span><h4>${m.n}</h4><p>${m.d}</p>`;snd('tap');addXp('mk'+g.dataset.i,2,ev)};
+  $$('.mk',svg).forEach(g=>{g.addEventListener('click',e=>selMk(g,e));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selMk(g,e)}})});}
+
+/* ===== BAB 2: scratch ===== */
+INIT.bab2=()=>{const box=$('[data-m=dig]',sec('bab2'));const D=[['hantang.jpg','Prasasti Hantang (1135)','Prasasti dari masa Jayabhaya bertuliskan "Panjalu Jayati" (Panjalu menang). Anugerah bagi desa Hantang yang setia kepada Kediri.'],['geneng.jpg','Prasasti Geneng','Prasasti dari masa Sri Bameswara, raja ketiga Kediri. Kini disimpan di Kediri.'],['wisnu.jpg','Arca Wisnu','Arca Dewa Wisnu dari Kediri, abad ke-12–13. Raja-raja Kediri dipandang sebagai titisan Wisnu.']];
+  box.innerHTML=`<div class="digs">${D.map((d,i)=>`<div class="dig" data-i="${i}"><img src="img/${d[0]}" alt="${d[1]}"><canvas></canvas><span class="pct">0%</span><div class="cap">${d[1]}</div></div>`).join('')}</div><div class="info found-info" id="digInfo"><h4>Apa yang kamu temukan?</h4><p>Gosok tanahnya untuk mengetahui.</p></div>`;
+  let found=0;
+  $$('.dig',box).forEach(dg=>{const c=$('canvas',dg),g=c.getContext('2d'),i=+dg.dataset.i;let done=false,cnt=0;
+    const init=()=>{const r=dg.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.max(10,r.width*dpr);c.height=Math.max(10,r.height*dpr);g.globalCompositeOperation='source-over';
+      const gr=g.createLinearGradient(0,0,0,c.height);gr.addColorStop(0,'#8a6038');gr.addColorStop(1,'#5a3a1e');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
+      for(let k=0;k<c.width*c.height/90;k++){g.fillStyle=`rgba(${30+Math.random()*60|0},${20+Math.random()*40|0},10,${Math.random()*.5})`;g.fillRect(Math.random()*c.width,Math.random()*c.height,2+Math.random()*4,2+Math.random()*3)}
+      g.fillStyle='rgba(255,240,210,.85)';g.font=`800 ${14*dpr}px Plus Jakarta Sans,sans-serif`;g.textAlign='center';g.fillText('⛏ gosok di sini',c.width/2,c.height/2)};
+    init();
+    const scratch=e=>{const r=c.getBoundingClientRect(),sx=c.width/r.width;g.globalCompositeOperation='destination-out';g.beginPath();g.arc((e.clientX-r.left)*sx,(e.clientY-r.top)*sx,24*sx,0,7);g.fill();
+      if(++cnt%6===0){const im=g.getImageData(0,0,c.width,c.height).data;let clr=0,tot=0;for(let k=3;k<im.length;k+=64){tot++;if(im[k]<40)clr++}const p=Math.round(100*clr/tot);$('.pct',dg).textContent=p+'%';
+        if(p>=55&&!done){done=true;c.style.transition='opacity .8s';c.style.opacity=0;dg.classList.add('found');found++;snd('ok');addXp('dig'+i,10,e);$('#digInfo').innerHTML=`<span class="tag" style="background:#9d7bff">Temuan ${found}/3</span><h4>${D[i][1]}</h4><p>${D[i][2]}</p>`;
+          if(found===3){st('bab2','🎉 Semua benda bersejarah berhasil digali!');complete('bab2',30,e)}}}};
+    let down=false;c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);scratch(e)});c.addEventListener('pointermove',e=>{if(down)scratch(e)});c.addEventListener('pointerup',()=>down=false);c.addEventListener('pointercancel',()=>down=false);});};
+
+/* ===== BAB 3: order ===== */
+INIT.bab3=()=>{const box=$('[data-m=order]',sec('bab3'));const K=[['Sri Samarawijaya','raja pertama'],['Sri Jayawarsa','minim catatan'],['Bameswara','minim catatan'],['Jayabhaya','1135–1157'],['Kameswara','1182–1185'],['Kertajaya','1185–1222']];
+  let arr;do{arr=shuffle(K.map((k,i)=>i))}while(arr.every((v,i)=>v===i));let sel=null;
+  const draw=()=>{box.innerHTML=`<div class="olist">${arr.map((v,p)=>`<button class="oitem" data-p="${p}">${K[v][0]}<small>${K[v][1]}</small></button>`).join('')}</div><div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="oChk">Periksa urutan</button></div>`;
+    $$('.oitem',box).forEach(b=>b.addEventListener('click',()=>{const p=+b.dataset.p;if(sel===null){sel=p;b.classList.add('sel');snd('tap')}else{[arr[sel],arr[p]]=[arr[p],arr[sel]];sel=null;snd('step');draw()}}));
+    $('#oChk').onclick=e=>{let ok=0;$$('.oitem',box).forEach((b,p)=>{const g=arr[p]===p;b.classList.add(g?'ok':'bad');if(g)ok++});
+      if(ok===K.length){snd('ok');st('bab3','🎉 Urutan raja sudah tepat! Dari Samarawijaya sampai Kertajaya.');complete('bab3',30,e)}else{snd('bad');st('bab3',ok+' dari 6 sudah di posisi yang benar. Tukar yang merah, lalu periksa lagi.')}}};
+  draw();};
+
+/* ===== BAB 4: hotspots ===== */
+INIT.bab4=()=>{const box=$('[data-m=hot]',sec('bab4'));const IM={pel:['ilus-pelabuhan.jpg',[[48,62,'Kapal jong','Kapal besar Nusantara untuk berdagang dan berperang di laut.'],[62,38,'Senapati Sarwajala','Panglima angkatan laut, setara laksamana. Bukti Kediri juga kerajaan maritim.'],[50,92,'Beras dan rempah','Beras dari lembah Brantas dan rempah dari Maluku diperdagangkan di pelabuhan.'],[82,36,'Kapal Tiongkok','Pedagang Tiongkok mencatat Kediri dalam Ling-wai-tai-ta dan Chu-fan-chi.']]],
+   ist:['ilus-istana.jpg',[[54,48,'Jayabhaya','Raja yang membawa Kediri ke puncak kejayaan, dipandang sebagai titisan Wisnu.'],[15,72,'Para brahmana','Golongan pendeta Hindu yang dihormati. Kelak perselisihan dengan brahmana meruntuhkan Kediri.'],[79,66,'Pujangga istana','Jayabhaya juga sastrawan. Pada masanya ditulis Kakawin Bharatayuddha.']]]};
+  let found=0;const total=7;
+  box.innerHTML=`<div class="seg"><button class="on" data-v="pel">⚓ Pelabuhan</button><button data-v="ist">♛ Istana</button></div><div class="hs" id="hsBox"><img alt=""><div class="tip" id="hsTip"></div></div><div class="scroll-r" id="ramal"><button aria-expanded="false">📜 Buka gulungan ramalan Jayabhaya</button><div>Salah satu ramalan Jayabhaya yang terkenal adalah datangnya <b>Ratu Adil</b>, pemimpin adil yang membawa kemakmuran setelah masa kekacauan. Ramalan ini hidup dalam cerita rakyat Jawa. Naskah <i>Jangka Jayabhaya</i> yang beredar kini ditulis jauh sesudah masa Jayabhaya, sehingga sejarawan membacanya sebagai tradisi.</div></div>`;
+  const hb=$('#hsBox'),tip=$('#hsTip');
+  const view=v=>{$$('.seg button',box).forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('img',hb).src='img/'+IM[v][0];$('img',hb).alt=v==='pel'?'Ilustrasi pelabuhan Kediri':'Ilustrasi istana Jayabhaya';$$('.dotb',hb).forEach(d=>d.remove());tip.classList.remove('on');
+    IM[v][1].forEach(([x,y,t,d],i)=>{const b=document.createElement('button');b.className='dotb'+(S.got['hs'+v+i]?' seen':'');b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label','Titik rahasia');
+      b.onclick=e=>{e.stopPropagation();tip.innerHTML=`<b>${t}</b>${d}`;tip.style.top=y>55?'10px':'auto';tip.style.bottom=y>55?'auto':'10px';tip.classList.add('on');if(!b.classList.contains('seen')){b.classList.add('seen');snd('ok');found++;addXp('hs'+v+i,4,e);st('bab4','Titik ditemukan: '+found+' / '+total);if(found>=total)complete('bab4',30,e)}else snd('tap')};hb.append(b)})};
+  found=Object.keys(S.got).filter(k=>/^hs(pel|ist)\d$/.test(k)).length;
+  $$('.seg button',box).forEach(b=>b.onclick=()=>{snd('tap');view(b.dataset.v)});hb.addEventListener('click',()=>tip.classList.remove('on'));view('pel');
+  $('#ramal button').onclick=e=>{const r=$('#ramal');const on=r.classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',on);snd('step');addXp('ramal',5,e)};};
+
+/* ===== BAB 5: swipe ===== */
+INIT.bab5=()=>{const box=$('[data-m=swipe]',sec('bab5'));const Q=[['Rakyat Kediri memakai kain sampai di bawah lutut.',1,'Benar, begitu catatan berita Tiongkok.'],['Pelanggar hukum di Kediri umumnya dihukum cambuk.',0,'Keliru. Tidak ada hukuman badan; pelanggar didenda emas.'],['Pencuri dan perampok dihukum mati.',1,'Benar. Ini pengecualian dari hukuman denda.'],['Mas kawin diberikan dalam bentuk emas.',1,'Benar.'],['Kediri hanya hidup dari perdagangan, tanpa pertanian.',0,'Keliru. Kediri kerajaan agraris di lembah Brantas yang subur, sekaligus maritim.'],['Raja Kediri berpakaian sutra dan bersepatu kulit.',1,'Benar.'],['Ling-wai-tai-ta ditulis oleh pedagang Arab.',0,'Keliru. Ditulis Chou K\'u-fei dari Tiongkok (1178).'],['Raja-raja Kediri dipandang sebagai titisan Dewa Wisnu.',1,'Benar.']];
+  let i=0,score=0;
+  box.innerHTML=`<div class="swipe" id="swp"></div><div class="swbtns"><button class="btn" style="--ac:#e2553c;color:#fff" id="swK">✗ Keliru</button><button class="btn" style="--ac:#2fae7c;color:#fff" id="swF">Fakta ✓</button></div><div class="swfb" id="swfb" aria-live="polite"></div>`;
+  const swp=$('#swp');
+  const draw=()=>{if(i>=Q.length){swp.innerHTML=`<div class="sw" style="cursor:default"><small>Hasil</small>${score} / ${Q.length} benar</div>`;$('#swK').disabled=$('#swF').disabled=true;st('bab5','🎉 Kamu sudah memeriksa semua pernyataan.');complete('bab5',20+score*2);return}
+    swp.innerHTML=`<div class="sw" id="card"><span class="st f">FAKTA</span><span class="st k">KELIRU</span><small>Pernyataan ${i+1} / ${Q.length}</small>${Q[i][0]}</div>`;const c=$('#card');let ox=null,dx=0;
+    c.addEventListener('pointerdown',e=>{ox=e.clientX;c.setPointerCapture(e.pointerId);c.style.transition='none'});
+    c.addEventListener('pointermove',e=>{if(ox===null)return;dx=e.clientX-ox;c.style.transform=`translateX(${dx}px) rotate(${dx/14}deg)`;$('.st.f',c).style.opacity=Math.max(0,dx/100);$('.st.k',c).style.opacity=Math.max(0,-dx/100)});
+    c.addEventListener('pointerup',()=>{if(ox===null)return;ox=null;c.style.transition='';if(Math.abs(dx)>90)answer(dx>0?1:0);else{c.style.transform='';$$('.st',c).forEach(s=>s.style.opacity=0)}dx=0})};
+  const answer=(a,ev)=>{const c=$('#card');if(!c)return;const ok=a===Q[i][1];if(ok){score++;snd('ok');addXp('sw'+i,3,ev)}else snd('bad');
+    c.style.transition='transform .4s,opacity .4s';c.style.transform=`translateX(${a?520:-520}px) rotate(${a?30:-30}deg)`;c.style.opacity=0;
+    $('#swfb').innerHTML=`<b style="color:${ok?'#7dffcb':'#ffb3a3'}">${ok?'Tepat!':'Kurang tepat.'}</b> ${Q[i][2]}`;i++;setTimeout(draw,380)};
+  $('#swK').onclick=e=>answer(0,e);$('#swF').onclick=e=>answer(1,e);draw();};
+
+/* ===== BAB 6: lontar + match ===== */
+INIT.bab6=()=>{const box=$('[data-m=match]',sec('bab6'));const P=[['Mpu Sedah & Mpu Panuluh','Bharatayuddha'],['Mpu Dharmaja','Smaradahana'],['Mpu Tanakung','Lubdhaka'],['Mpu Triguna','Kresnayana'],['Jayabhaya','Jangka Jayabhaya']];
+  let selL=null,ok=0;const L=shuffle(P.map((p,i)=>[p[0],i])),R=shuffle(P.map((p,i)=>[p[1],i]));
+  box.innerHTML=`<div class="match"><div>${L.map(([t,i])=>`<button data-s="L" data-i="${i}">${t}</button>`).join('')}</div><div>${R.map(([t,i])=>`<button data-s="R" data-i="${i}">${t}</button>`).join('')}</div></div>`;
+  $$('button',box).forEach(b=>b.onclick=e=>{if(b.dataset.s==='L'){$$('[data-s=L]',box).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selL=b;snd('tap');return}
+    if(!selL){st('bab6','Pilih nama pujangga di kiri dulu.');return}
+    if(selL.dataset.i===b.dataset.i){selL.classList.replace('sel','ok');b.classList.add('ok');selL=null;ok++;snd('ok');addXp('mt'+b.dataset.i,4,e);st('bab6','Tepat! '+ok+' / '+P.length);if(ok===P.length){st('bab6','🎉 Semua pasangan benar!');complete('bab6',30,e)}}
+    else{snd('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);st('bab6','Belum tepat, coba lagi.')}});
+  const LON=[['Bharatayuddha','Mpu Sedah & Mpu Panuluh, 1157','Ditulis atas perintah Jayabhaya. Perang Pandawa melawan Kurawa menjadi kiasan perang Kediri melawan Jenggala.'],['Smaradahana','Mpu Dharmaja, masa Kameswara','Dewa Kamajaya dan Dewi Ratih terbakar api mata ketiga Siwa. Kameswara digambarkan sebagai titisan Kamajaya, Kirana sebagai titisan Ratih.'],['Hariwangsa','Mpu Panuluh','Kisah Kresna, titisan Wisnu, yang menikahi Dewi Rukmini.'],['Gatotkacasraya','Mpu Panuluh','Gatotkaca membantu Abimanyu agar dapat menikah dengan Siti Sundari.'],['Kresnayana','Mpu Triguna','Masa kecil Kresna yang nakal dan pernikahannya dengan Rukmini.'],['Lubdhaka','Mpu Tanakung','Pemburu Lubdhaka masuk surga karena tanpa sengaja memuja Siwa pada malam Siwaratri.'],['Cerita Panji','tradisi Jenggala–Kediri','Kisah Panji Inu Kertapati dan Dewi Candrakirana, yang kelak menyebar hingga Thailand dan Kamboja.']];
+  $('[data-extra]',sec('bab6')).innerHTML=`<div class="panel"><div class="ptitle"><h3>📚 Rak Lontar Kediri</h3><span class="pill">Ketuk untuk membuka</span></div>${LON.map((l,i)=>`<button class="lontar" data-i="${i}"><div class="strip"><span class="tx"><span class="t">${l[0]}</span><span class="a">${l[1]}</span></span></div><div class="body"><div>${l[2]}</div></div></button>`).join('')}</div>`;
+  $$('.lontar').forEach(b=>b.onclick=e=>{b.classList.toggle('open');snd('step');addXp('lon'+b.dataset.i,2,e)});};
+
+/* ===== BAB 7: visual novel ===== */
+INIT.bab7=()=>{const box=$('[data-m=vn]',sec('bab7'));
+  const V=[{bg:'ilus-istana.jpg',y:'1185',n:'Narator',t:'Masa pemerintahan Kameswara tidak lama. Pada tahun 1185 ia digantikan Kertajaya, yang juga dikenal sebagai Prabu Dandang Gendis.'},
+   {bg:'ilus-istana.jpg',y:'1185',n:'Narator',t:'Masa pemerintahan Kertajaya penuh ketidakstabilan. Pokok permasalahannya adalah perselisihan dengan para brahmana.',f:'sepia(.4)'},
+   {bg:'ilus-istana.jpg',y:'',n:'Kitab Pararaton',t:'Menurut Pararaton, Kertajaya meminta para brahmana menyembahnya seperti menyembah dewa. Para brahmana menolak.',f:'sepia(.5) brightness(.8)'},
+   {bg:'ilus-sawah.jpg',y:'',n:'Pertanyaan',t:'Ke mana para brahmana mencari perlindungan?',q:[['Ke Tumapel, kepada akuwu Ken Arok',1],['Ke Kerajaan Sriwijaya',0],['Ke Kerajaan Jenggala',0]],e:'Para brahmana bersekutu dengan Ken Arok, akuwu (bupati) Tumapel, daerah bagian Kediri.'},
+   {bg:'ilus-ganter.jpg',y:'1222',n:'Narator',t:'Tahun 1222. Pasukan Ken Arok yang didukung para brahmana berhadapan dengan pasukan Kertajaya di Ganter.'},
+   {bg:'ilus-ganter.jpg',y:'1222',n:'Narator',t:'Ken Arok mengalahkan Kertajaya. Sang raja gugur dalam pertempuran tersebut.',f:'contrast(1.1) saturate(1.2)'},
+   {bg:'ilus-ganter.jpg',y:'',n:'Pertanyaan',t:'Apa arti gugurnya Kertajaya dalam sejarah?',q:[['Berakhirnya kekuasaan Dinasti Isyana di Jawa Timur',1],['Berdirinya Kerajaan Jenggala',0],['Dimulainya pemerintahan Jayabhaya',0]],e:'Meninggalnya Kertajaya menandai berakhirnya kekuasaan Dinasti Isyana di Jawa Timur.',f:'sepia(.5) brightness(.75)'},
+   {bg:'ilus-ganter.jpg',y:'Akhir',n:'Narator',t:'Ken Arok kemudian memerintah kerajaan baru yang dikenal sebagai Singhasari. Kisah Kediri sebagai pusat kekuasaan pun berakhir.',f:'sepia(.6) brightness(.7)'}];
+  let k=0,typing=null,full='',wrong=0;
+  box.innerHTML=`<div class="vn"><div class="vbg" id="vbg"></div><div class="yr" id="vyr"></div><div class="vbox" id="vbox" tabindex="0" role="button" aria-label="Lanjutkan cerita"><span class="vname" id="vname"></span><div class="vtext" id="vtext" aria-live="polite"></div><div id="vch"></div><div class="vhint" id="vhint">ketuk untuk lanjut ▸</div></div></div>`;
+  const draw=()=>{const s=V[k];const bg=$('#vbg');bg.style.backgroundImage=`url(img/${s.bg})`;bg.style.filter=s.f||'none';bg.style.transform=`scale(${1.04+k*.02})`;$('#vyr').textContent=s.y;$('#vname').textContent=s.n;$('#vch').innerHTML='';
+    full=s.t;let p=0;clearInterval(typing);const tx=$('#vtext');tx.textContent='';typing=setInterval(()=>{p+=2;tx.textContent=full.slice(0,p);if(p>=full.length){clearInterval(typing);typing=null;afterType()}},22);$('#vhint').style.visibility=s.q?'hidden':'visible'};
+  const afterType=()=>{const s=V[k];if(!s.q)return;$('#vch').innerHTML=`<div class="vchoice">${s.q.map((o,j)=>`<button data-j="${j}">${o[0]}</button>`).join('')}</div>`;
+    $$('#vch button').forEach(b=>b.onclick=e=>{e.stopPropagation();const ok=s.q[+b.dataset.j][1];if(ok){b.classList.add('ok');snd('ok');addXp('vn'+k,6,e);$('#vtext').textContent=s.e;$$('#vch button').forEach(x=>{if(x!==b)x.remove()});$('#vhint').style.visibility='visible';s.ans=1}else{b.classList.add('bad');b.disabled=true;snd('bad');wrong++}})};
+  const next=e=>{const s=V[k];if(typing){clearInterval(typing);typing=null;$('#vtext').textContent=full;afterType();return}if(s.q&&!s.ans)return;
+    if(k<V.length-1){k++;snd('step');draw()}else{st('bab7','🎉 Kamu telah menyaksikan akhir Kerajaan Kediri.');complete('bab7',30,e);showChain()}};
+  $('#vbox').addEventListener('click',next);$('#vbox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next(e)}});draw();
+  const showChain=()=>{$('[data-extra]',sec('bab7')).innerHTML=`<div class="panel"><h3>⛓ Rantai sebab-akibat keruntuhan Kediri</h3><div class="chain"><div><b>1</b>Kertajaya berselisih dengan kaum brahmana.</div><div><b>2</b>Para brahmana bersekutu dengan Ken Arok, akuwu Tumapel.</div><div><b>3</b>Ken Arok mengalahkan Kertajaya di Ganter (1222).</div><div><b>4</b>Kekuasaan Dinasti Isyana di Jawa Timur berakhir; muncul Singhasari.</div></div></div>`};
+  if(S.done.bab7)showChain();};
+
+/* ===== BAB 8: coverflow ===== */
+INIT.bab8=()=>{const box=$('[data-m=cf]',sec('bab8'));const G=[['wisnu.jpg','Arca Wisnu','Arca Dewa Wisnu dari Kediri, abad ke-12–13.','Gunawan Kartapranata, CC BY-SA 3.0'],['hantang.jpg','Prasasti Hantang','Prasasti masa Jayabhaya (1135) bersemboyan "Panjalu Jayati".','Museum Nasional Indonesia, CC BY-SA 4.0'],['geneng.jpg','Prasasti Geneng','Prasasti dari masa Sri Bameswara.','Rakehino, CC0'],['penataran.jpg','Candi Penataran','Mulai dibangun masa Kediri (Prasasti Palah, 1197), dikembangkan hingga Majapahit.','Pandu Aji Wirawan, CC BY-SA 4.0'],['tondowongso.jpg','Situs Tondowongso','Situs candi di Gurah, Kediri, ditemukan tahun 2007.','Moreblazz, CC BY 3.0'],['selomangleng.jpg','Gua Selomangleng','Gua pertapaan yang dikaitkan dengan Dewi Kilisuci, putri Airlangga.','Pemerintah Kota Kediri, domain publik'],['selomangleng-lama.jpg','Selomangleng tempo dulu','Foto lama Gua Selomangleng dari masa kolonial.','G.F.J. Bley/Tropenmuseum, CC BY-SA 3.0'],['lontar.jpg','Naskah lontar','Kakawin ditulis di atas daun lontar seperti ini (contoh dari Bali).','Eka343, CC BY-SA 4.0'],['brantas.jpg','Sungai Brantas','Nadi kehidupan Kediri dan Jenggala.','NFarras, CC BY-SA 4.0'],['kelud.jpg','Gunung Kelud','Letusannya mengubur banyak situs Kediri.','Lutfi adn, CC BY-SA 4.0']];
+  const ex=$('[data-extra]',sec('bab8'));
+  box.innerHTML=`<div style="text-align:center;font-size:44px;font-family:'Cinzel Decorative'" id="cfN">0 / 6</div><p style="text-align:center;color:var(--mute);margin:0">peninggalan dikunjungi</p>`;
+  ex.innerHTML=`<div class="panel"><div class="ptitle"><h3>🏛 Museum Kediri</h3><div style="display:flex;gap:8px"><button class="rnd" id="cfP" aria-label="Sebelumnya">←</button><button class="rnd" id="cfNx" aria-label="Berikutnya">→</button></div></div><div class="cf" id="cf"><div class="sp"></div>${G.map((g,i)=>`<div class="cfi" data-i="${i}"><button aria-label="Perbesar ${g[1]}"><img src="img/${g[0]}" alt="${g[1]}"></button></div>`).join('')}<div class="sp"></div></div><div class="cfcap" id="cfcap" aria-live="polite"></div></div>`;
+  const cf=$('#cf'),items=$$('.cfi',cf);const seen=new Set();let ci=-1;
+  const upd=()=>{const mid=cf.scrollLeft+cf.clientWidth/2;let best=0,bd=1e9;items.forEach((it,i)=>{const c=it.offsetLeft+it.offsetWidth/2,d=(c-mid)/it.offsetWidth;if(Math.abs(d)<bd){bd=Math.abs(d);best=i}const a=Math.max(-1.6,Math.min(1.6,d));it.style.transform=`rotateY(${-a*38}deg) scale(${1-Math.min(.25,Math.abs(a)*.18)}) translateZ(${-Math.abs(a)*80}px)`;it.style.filter=`brightness(${1-Math.min(.55,Math.abs(a)*.4)})`;it.style.zIndex=10-Math.round(Math.abs(a)*3)});
+    if(best!==ci){ci=best;const g=G[best];$('#cfcap').innerHTML=`<h4>${g[1]}</h4>${g[2]}<small>Foto: ${g[3]}</small>`;if(!seen.has(best)){seen.add(best);addXp('cf'+best,2);if(S.got)snd('tap')}const n=Math.min(6,seen.size);$('#cfN').textContent=n+' / 6';if(seen.size>=6&&!S.done.bab8){st('bab8','🎉 Kamu sudah mengunjungi museum!');complete('bab8',30)}}};
+  cf.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});setTimeout(upd,50);addEventListener('resize',upd);
+  const go=d=>{const t=items[Math.max(0,Math.min(items.length-1,ci+d))];cf.scrollTo({left:t.offsetLeft+t.offsetWidth/2-cf.clientWidth/2,behavior:'smooth'})};
+  $('#cfP').onclick=()=>go(-1);$('#cfNx').onclick=()=>go(1);cf.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+  items.forEach((it,i)=>$('button',it).onclick=()=>{if(i!==ci){const t=it;cf.scrollTo({left:t.offsetLeft+t.offsetWidth/2-cf.clientWidth/2,behavior:'smooth'});return}const g=G[i];$('#lbImg').src='img/'+g[0];$('#lbImg').alt=g[1];$('#lbCap').textContent=g[1]+' · '+g[2];$('#lb').classList.add('on')});};
+$('#lbX').onclick=()=>$('#lb').classList.remove('on');$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').classList.remove('on')});addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('on')});
+
+/* ===== QUIZ ===== */
+const QZ=[['Siapakah raja pertama Kerajaan Kediri?',['Sri Samarawijaya','Jayabhaya','Kertajaya','Bameswara'],'Raja pertama Kediri adalah Sri Samarawijaya.'],
+ ['Menurut bahan ajar, wilayah Kediri meliputi ...',['Kediri dan Madiun','Malang dan Pasuruan','Surabaya dan Rembang','Blitar dan Tuban'],'Wilayah Kediri meliputi Kediri dan Madiun sekarang.'],
+ ['Wilayah Jenggala meliputi Malang dan ...',['delta Sungai Brantas','lembah Bengawan Solo','Pulau Bali','Madiun'],'Jenggala meliputi Malang dan delta Sungai Brantas.'],
+ ['Kakawin Bharatayuddha (1157) ditulis oleh ...',['Mpu Sedah dan Mpu Panuluh','Mpu Dharmaja','Mpu Tanakung','Mpu Bharada'],'Bharatayuddha ditulis Mpu Sedah dan Mpu Panuluh.'],
+ ['Raja Kediri yang terkenal dengan ramalannya adalah ...',['Jayabhaya','Kameswara','Sri Jayawarsa','Kertajaya'],'Ramalan Jayabhaya dibukukan dalam Jangka Jayabhaya.'],
+ ['Jabatan Senapati Sarwajala menunjukkan kemajuan Kediri di bidang ...',['maritim','pertanian','kesusastraan','keagamaan'],'Senapati Sarwajala setara laksamana atau panglima angkatan laut.'],
+ ['Kakawin Smaradahana mengisahkan ...',['perkawinan Kameswara dengan Putri Kirana','perang Kediri melawan Jenggala','ramalan Ratu Adil','perlawanan Ken Arok'],'Smaradahana karya Mpu Dharmaja mengisahkan perkawinan Kameswara dan Kirana.'],
+ ['Kameswara dikisahkan sebagai titisan Dewa ...',['Kamajaya','Wisnu','Siwa','Brahma'],'Kameswara titisan Dewa Kamajaya, dewa cinta yang sangat tampan.'],
+ ['Pokok permasalahan pada masa Kertajaya adalah perselisihan dengan ...',['para brahmana','bangsa Mongol','Kerajaan Sriwijaya','para pedagang Tiongkok'],'Kertajaya berselisih dengan para brahmana.'],
+ ['Ken Arok adalah akuwu dari ...',['Tumapel','Jenggala','Daha','Madiun'],'Ken Arok adalah akuwu (bupati) Tumapel.'],
+ ['Pertempuran Ganter terjadi pada tahun ...',['1222','1157','1185','1042'],'Pertempuran Ganter terjadi pada 1222.'],
+ ['Gugurnya Kertajaya menandai berakhirnya kekuasaan Dinasti ...',['Isyana','Syailendra','Sanjaya','Rajasa'],'Berakhirlah kekuasaan Dinasti Isyana di Jawa Timur.']];
+let qi,qs,lives,combo,qset,tmr,tleft,locked;const TL=25;
+function startQuiz(){clearInterval(tmr);qi=0;qs=0;lives=3;combo=0;qset=shuffle(QZ).map(q=>({q:q[0],o:shuffle(q[1].map((t,j)=>[t,j===0])),e:q[2]}));drawQ()}
+function hearts(){return [0,1,2].map(i=>`<span class="${i<lives?'':'lost'}">❤️</span>`).join('')}
+function drawQ(){locked=false;const q=qset[qi];const box=$('#quizBox');
+  box.innerHTML=`<div class="qtop"><span class="pill">Soal ${qi+1} / ${qset.length}</span><span class="hearts" aria-label="${lives} nyawa">${hearts()}</span><div class="timer"><i id="tbar"></i></div><span class="combo" id="cmb">${combo>1?'🔥 '+combo+'x':''}</span></div><div class="qq">${q.q}</div><div class="qopts">${q.o.map((o,j)=>`<button data-j="${j}"><b>${'ABCD'[j]}</b>${o[0]}</button>`).join('')}</div><div class="qfb" id="qfb" aria-live="polite"></div>`;
+  tleft=TL;clearInterval(tmr);tmr=setInterval(()=>{tleft-=.2;const b=$('#tbar');if(b)b.style.transform=`scaleX(${Math.max(0,tleft/TL)})`;if(tleft<=0){clearInterval(tmr);pick(-1)}},200);
+  $$('.qopts button',box).forEach(b=>b.onclick=e=>pick(+b.dataset.j,e));}
+function pick(j,ev){if(locked)return;locked=true;clearInterval(tmr);const q=qset[qi];const ok=j>=0&&q.o[j][1];
+  $$('.qopts button').forEach((b,k)=>{if(q.o[k][1])b.classList.add('ok');else if(k===j)b.classList.add('bad');else b.classList.add('dim')});
+  if(ok){qs++;combo++;const bonus=Math.round(tleft/5)+(combo>2?2:0);snd('ok');addXp(null,5+bonus,ev);if(combo>2)toast('🔥 Kombo '+combo+'x! Bonus XP')}else{combo=0;lives--;snd('bad')}
+  const end=qi===qset.length-1||lives<=0;
+  $('#qfb').innerHTML=`<b style="color:${ok?'#7dffcb':'#ffb3a3'}">${ok?'Benar!':j<0?'Waktu habis!':'Kurang tepat.'}</b> ${q.e}<div style="margin-top:12px"><button class="btn" id="qn">${end?'Lihat hasil 🏆':'Soal berikutnya →'}</button></div>`;
+  $('#qn').onclick=()=>{if(end)endQ();else{qi++;snd('step');drawQ()}};$('#qn').focus();}
+function endQ(){clearInterval(tmr);const n=Math.round(100*qs/qset.length);const R=[[90,'Maharaja','👑'],[75,'Mpu Pujangga','✒'],[60,'Senapati','⚔'],[40,'Prajurit','🛡'],[0,'Rakyat Daha','🌾']].find(r=>n>=r[0]);
+  $('#quizBox').innerHTML=`<div class="result"><p style="margin:0">${lives<=0?'Nyawamu habis! ':''}Nilai akhirmu</p><div class="big">${n}</div><div class="rank">${R[2]} Gelar: ${R[1]}</div><p>${qs} dari ${qset.length} jawaban benar.${n<70?' Baca lagi kartu cerita di setiap bab, lalu coba lagi.':' Hebat, kamu menguasai sejarah Kediri!'}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="qr">↺ Ulangi ujian</button><button class="btn ghost" data-go="rangkuman">📜 Rangkuman</button><button class="btn ghost" data-go="peta">🗺 Peta</button></div></div>`;
+  $('#qr').onclick=()=>{snd('tap');startQuiz()};if(n>=70){confetti(220);snd('win');if(!S.done.kuis){S.done.kuis=1;save();addXp('m-kuis',50)}}else snd('bad');}
+
+addEventListener('scroll',()=>document.documentElement.style.setProperty('--hb',scrollY>40?1:0),{passive:true});
+/* ---------- boot ---------- */
+const h=location.hash.slice(1);if(h&&document.getElementById(h)&&h!=='home'){const i=order.indexOf(h);show(i<0||unlocked(i)?h:'peta')}
+}
+</script>
+</body>
+</html>
